@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 
-const SITE = process.env.PUBLIC_SITE_URL ?? 'https://example.com';
+const SITE = process.env.PUBLIC_SITE_URL ?? 'https://tmajor.design';
 
 export default defineConfig({
   site: SITE,

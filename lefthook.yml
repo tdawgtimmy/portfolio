@@ -1,11 +1,18 @@
 # Git hooks. Fast checks only — anything slow belongs in CI, not in the
 # developer's commit loop.
 pre-commit:
-  parallel: true
+  # Sequential on purpose: both commands can touch the same staged .astro file
+  # (Biome lints it, Prettier formats it) and two concurrent --write passes race.
+  parallel: false
   commands:
     biome:
-      glob: "*.{js,ts,jsx,tsx,json,jsonc,css,astro}"
+      glob: '*.{js,ts,jsx,tsx,json,jsonc,astro}'
       run: pnpm exec biome check --write --no-errors-on-unmatched {staged_files}
+      stage_fixed: true
+
+    prettier:
+      glob: '*.{astro,css,md,mdx,yml,yaml}'
+      run: pnpm exec prettier --write --ignore-unknown {staged_files}
       stage_fixed: true
 
 pre-push:

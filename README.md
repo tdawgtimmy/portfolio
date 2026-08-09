@@ -85,15 +85,16 @@ redeploys the site without a commit.
 
 ## Commands
 
-| Command             | What it does                                        |
-| ------------------- | --------------------------------------------------- |
-| `pnpm dev`          | Astro dev server                                    |
-| `pnpm dev:studio`   | Sanity Studio locally                               |
-| `pnpm build`        | Production build to `apps/web/dist`                 |
-| `pnpm check`        | Lint + typecheck, what CI's first job runs          |
-| `pnpm lint:fix`     | Biome, with fixes applied                           |
-| `pnpm test`         | Vitest unit tests                                   |
-| `pnpm test:e2e`     | Playwright E2E + axe accessibility, on a real build |
+| Command           | What it does                                        |
+| ----------------- | --------------------------------------------------- |
+| `pnpm dev`        | Astro dev server                                    |
+| `pnpm dev:studio` | Sanity Studio locally                               |
+| `pnpm build`      | Production build to `apps/web/dist`                 |
+| `pnpm check`      | Lint + format + typecheck                           |
+| `pnpm lint:fix`   | Biome, with fixes applied                           |
+| `pnpm format:fix` | Prettier, with fixes applied                        |
+| `pnpm test`       | Vitest unit tests                                   |
+| `pnpm test:e2e`   | Playwright E2E + axe accessibility, on a real build |
 
 ## Repository layout
 
@@ -112,7 +113,7 @@ docs/adr/            Architecture decision records
 
 Every pull request must pass, in parallel:
 
-- **Lint and types** — Biome, `astro check`
+- **Lint and types** — Biome, Prettier, `astro check`
 - **Unit tests** — Vitest
 - **E2E and accessibility** — Playwright on the production build, axe at WCAG 2.1 AA,
   Chromium and mobile WebKit
@@ -125,7 +126,7 @@ Thresholds live in [`lighthouserc.json`](lighthouserc.json). Raising one require
 
 - [ ] Replace `Your Name`, role, and socials in `apps/web/src/config.ts`
 - [ ] Replace `@your-github-username` in `.github/CODEOWNERS` and the badge above
-- [ ] Set `PUBLIC_SITE_URL` and update `apps/web/public/robots.txt`
+- [ ] Set `PUBLIC_SITE_URL` (`robots.txt` and the sitemap follow it automatically)
 - [ ] Create the Cloudflare Pages project (`portfolio`) and add `CLOUDFLARE_API_TOKEN` /
       `CLOUDFLARE_ACCOUNT_ID` secrets
 - [ ] Enable branch protection on `main` requiring the four CI checks

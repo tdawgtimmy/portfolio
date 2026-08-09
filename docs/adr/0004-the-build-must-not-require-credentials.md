@@ -16,7 +16,7 @@ Treat Sanity credentials as optional at build time. When `PUBLIC_SANITY_PROJECT_
 absent, the Sanity client is `null`, the content loader logs a warning and yields an empty
 collection, and pages render an explanatory empty state.
 
-The build never fails for want of a credential. It only fails when content that *was*
+The build never fails for want of a credential. It only fails when content that _was_
 fetched is malformed — which is a real error worth stopping on.
 
 ## Consequences

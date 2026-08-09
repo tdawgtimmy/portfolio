@@ -75,7 +75,13 @@ const socialImage = project.cover ? urlFor(project.cover, { width: 1200, height:
       )
     }
 
-    {project.body.length > 0 && <div class="mt-12"><PortableText value={project.body} /></div>}
+    {
+      project.body.length > 0 && (
+        <div class="mt-12">
+          <PortableText value={project.body} />
+        </div>
+      )
+    }
 
     {
       project.screenshots.length > 0 && (
@@ -85,11 +91,7 @@ const socialImage = project.cover ? urlFor(project.cover, { width: 1200, height:
           </h2>
           <div class="mt-6 space-y-10">
             {project.screenshots.map((shot) => (
-              <SanityImage
-                image={shot}
-                width={1024}
-                sizes="(min-width: 1024px) 1024px, 100vw"
-              />
+              <SanityImage image={shot} width={1024} sizes="(min-width: 1024px) 1024px, 100vw" />
             ))}
           </div>
         </section>

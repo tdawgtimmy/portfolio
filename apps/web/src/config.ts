@@ -4,7 +4,7 @@ export const site = {
   role: 'Design Engineer',
   description:
     'Design engineering and product design work by Tim Major, focused on data visualization, design systems, and interfaces that hold up under real complexity.',
-  url: import.meta.env.PUBLIC_SITE_URL ?? 'https://example.com',
+  url: import.meta.env.PUBLIC_SITE_URL ?? 'https://tmajor.design',
   locale: 'en',
   email: 't.major86@gmail.com',
 } as const;

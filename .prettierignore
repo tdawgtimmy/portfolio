@@ -1,0 +1,22 @@
+# Biome owns JS/TS/JSON — see biome.json. Listing them here keeps editor
+# "format on save" from bouncing files between the two formatters.
+**/*.js
+**/*.mjs
+**/*.cjs
+**/*.ts
+**/*.tsx
+**/*.json
+**/*.jsonc
+
+# Not ours to format
+node_modules/
+dist/
+.astro/
+.output/
+.wrangler/
+.sanity/
+playwright-report/
+test-results/
+coverage/
+.lighthouseci/
+pnpm-lock.yaml

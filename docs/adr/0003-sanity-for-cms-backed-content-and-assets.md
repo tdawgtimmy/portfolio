@@ -16,10 +16,10 @@ not need an editor UI.
 
 Split content by its actual characteristics rather than putting all of it in one place:
 
-| Content            | Home         | Why                                             |
-| ------------------ | ------------ | ----------------------------------------------- |
-| Case studies       | Sanity       | Heavy assets, edited often, needs an editor UI   |
-| Notes, page copy   | MDX in repo  | Reviewable in a PR, no assets, no round-trip     |
+| Content          | Home        | Why                                            |
+| ---------------- | ----------- | ---------------------------------------------- |
+| Case studies     | Sanity      | Heavy assets, edited often, needs an editor UI |
+| Notes, page copy | MDX in repo | Reviewable in a PR, no assets, no round-trip   |
 
 Use Sanity specifically, over Contentful, Storyblok, and self-hosted Payload:
 
@@ -30,7 +30,7 @@ Use Sanity specifically, over Contentful, Storyblok, and self-hosted Payload:
 - Its free tier covers a portfolio's traffic, and there is no server to run — unlike
   Payload, which would have meant a database and a deploy target for a personal site.
 
-Alt text is required at the schema level in the Studio *and* validated by Zod at build
+Alt text is required at the schema level in the Studio _and_ validated by Zod at build
 time. Two enforcement points, because an image without alt text should never reach a page.
 
 ## Consequences

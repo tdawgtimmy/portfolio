@@ -13,10 +13,10 @@ written down but not enforced is a comment.
 
 CI runs four independent jobs in parallel on every pull request, all required to merge:
 
-1. **Lint and types** — Biome (one tool for lint *and* format, so there is no
+1. **Lint and types** — Biome (one tool for lint _and_ format, so there is no
    ESLint/Prettier boundary to arbitrate) plus `astro check`.
 2. **Unit tests** — Vitest over `src/lib`, the pure logic worth testing in isolation.
-3. **E2E and accessibility** — Playwright against the *production build*, including
+3. **E2E and accessibility** — Playwright against the _production build_, including
    axe-core assertions at WCAG 2.1 AA on every route. Violations fail the build.
 4. **Performance budget** — Lighthouse CI, asserting performance ≥ 0.95 and accessibility,
    best-practices and SEO at 1.0, with explicit LCP and CLS ceilings.

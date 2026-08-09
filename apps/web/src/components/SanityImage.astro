@@ -41,9 +41,7 @@ const height = Math.round(width / aspectRatio);
             : undefined
         }
       />
-      {image.caption && (
-        <figcaption class="mt-2 text-sm text-muted">{image.caption}</figcaption>
-      )}
+      {image.caption && <figcaption class="mt-2 text-sm text-muted">{image.caption}</figcaption>}
     </figure>
   )
 }
