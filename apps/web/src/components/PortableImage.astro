@@ -1,0 +1,20 @@
+---
+import SanityImage from '~/components/SanityImage.astro';
+import { sanityImageSchema } from '~/lib/sanity/schema';
+
+/**
+ * Bridges an inline Portable Text `image` block to the CDN-backed image
+ * component. Validation happens here too, so a case study that embeds an
+ * image without alt text fails the build rather than shipping.
+ */
+interface Props {
+  node: unknown;
+}
+
+const parsed = sanityImageSchema.safeParse(Astro.props.node);
+if (!parsed.success) {
+  throw new Error(`Invalid inline image in Portable Text: ${parsed.error.message}`);
+}
+---
+
+<SanityImage image={parsed.data} width={960} sizes="(min-width: 1024px) 960px, 100vw" class="my-8" />

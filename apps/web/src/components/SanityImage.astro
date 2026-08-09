@@ -1,0 +1,49 @@
+---
+import { srcSetFor, urlFor } from '~/lib/sanity/image';
+import type { SanityImage } from '~/lib/sanity/schema';
+
+interface Props {
+  image: SanityImage;
+  /** Layout width in CSS pixels; drives the 1x/2x srcset. */
+  width: number;
+  sizes?: string;
+  loading?: 'lazy' | 'eager';
+  class?: string;
+}
+
+const { image, width, sizes, loading = 'lazy', class: className } = Astro.props;
+
+const src = urlFor(image, { width });
+const srcset = srcSetFor(image, width);
+const aspectRatio = image.asset.aspectRatio ?? 16 / 9;
+const height = Math.round(width / aspectRatio);
+---
+
+{
+  src && (
+    <figure class:list={['m-0', className]}>
+      <img
+        src={src}
+        srcset={srcset}
+        sizes={sizes}
+        width={width}
+        height={height}
+        alt={image.alt}
+        loading={loading}
+        decoding="async"
+        fetchpriority={loading === 'eager' ? 'high' : undefined}
+        class="h-auto w-full rounded-lg border border-border bg-cover bg-center"
+        style={
+          /* LQIP stands in until the real asset paints — this is what keeps
+             CLS at zero without shipping a placeholder file in the repo. */
+          image.asset.lqip
+            ? `background-image:url(${image.asset.lqip});background-color:${image.asset.dominantColor ?? 'transparent'}`
+            : undefined
+        }
+      />
+      {image.caption && (
+        <figcaption class="mt-2 text-sm text-muted">{image.caption}</figcaption>
+      )}
+    </figure>
+  )
+}

@@ -1,0 +1,22 @@
+/** Single source of truth for site chrome. Edit here, not in components. */
+export const site = {
+  name: 'Tim Major',
+  role: 'Design Engineer',
+  description:
+    'Design engineering and product design work by Tim Major, focused on data visualization, design systems, and interfaces that hold up under real complexity.',
+  url: import.meta.env.PUBLIC_SITE_URL ?? 'https://example.com',
+  locale: 'en',
+  email: 't.major86@gmail.com',
+} as const;
+
+export const nav = [
+  { href: '/', label: 'Home' },
+  { href: '/work/', label: 'Work' },
+  { href: '/notes/', label: 'Notes' },
+  { href: '/about/', label: 'About' },
+] as const;
+
+export const socials = [
+  { href: 'https://github.com/', label: 'GitHub' },
+  { href: 'https://github.com/tdawgtimmy', label: 'LinkedIn' },
+] as const;

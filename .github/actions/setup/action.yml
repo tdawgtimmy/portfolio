@@ -1,0 +1,20 @@
+name: Setup
+description: Install Node and pnpm, restore the store cache, and install dependencies.
+
+runs:
+  using: composite
+  steps:
+    # pnpm's version comes from `packageManager` in package.json, so the
+    # version is pinned in one place for CI and for humans alike.
+    - name: Enable corepack
+      shell: bash
+      run: corepack enable
+
+    - uses: actions/setup-node@v4
+      with:
+        node-version-file: .nvmrc
+        cache: pnpm
+
+    - name: Install dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile

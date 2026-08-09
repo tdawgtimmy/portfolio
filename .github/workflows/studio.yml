@@ -1,0 +1,28 @@
+name: Deploy Studio
+
+# The Studio is a separate deployable with its own lifecycle: schema changes
+# ship to sanity.studio, they do not need a site rebuild.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/studio/**'
+      - '.github/workflows/studio.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: sanity deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+      - name: Deploy Studio
+        run: pnpm --filter studio exec sanity deploy
+        env:
+          SANITY_STUDIO_PROJECT_ID: ${{ vars.PUBLIC_SANITY_PROJECT_ID }}
+          SANITY_STUDIO_DATASET: ${{ vars.PUBLIC_SANITY_DATASET }}
+          SANITY_AUTH_TOKEN: ${{ secrets.SANITY_AUTH_TOKEN }}

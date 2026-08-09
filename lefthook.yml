@@ -1,0 +1,14 @@
+# Git hooks. Fast checks only — anything slow belongs in CI, not in the
+# developer's commit loop.
+pre-commit:
+  parallel: true
+  commands:
+    biome:
+      glob: "*.{js,ts,jsx,tsx,json,jsonc,css,astro}"
+      run: pnpm exec biome check --write --no-errors-on-unmatched {staged_files}
+      stage_fixed: true
+
+pre-push:
+  commands:
+    typecheck:
+      run: pnpm run typecheck

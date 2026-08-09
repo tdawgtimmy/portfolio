@@ -1,0 +1,26 @@
+---
+title: Why this site is built the way it is
+description: Astro for the site, Sanity for the assets, and a CI pipeline that fails on a slow page.
+publishedAt: 2026-08-07
+tags: ['architecture', 'astro']
+draft: false
+---
+
+A portfolio is a small site with an outsized job: it has to load instantly, stay easy to
+update, and survive being read as a work sample. Those three constraints picked the stack.
+
+## Content lives in two places on purpose
+
+Prose like this note is MDX in the repo — it benefits from review in a pull request and has
+no heavy assets. Case studies live in Sanity, because they carry screenshots, and binary
+assets in git make clones slow and diffs useless.
+
+Both arrive through the same `getCollection` API, because the CMS is wired in as an Astro
+content layer loader rather than fetched inside a page. One validation point, one cache,
+one API.
+
+## The pipeline is part of the work sample
+
+CI type-checks, lints, runs unit and end-to-end tests, asserts an accessibility baseline with
+axe, and holds the site to a Lighthouse budget that fails the build. That last one matters:
+a performance budget nobody enforces is a comment, not a constraint.
