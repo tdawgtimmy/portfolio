@@ -1,30 +1,297 @@
 ---
-import { site, socials } from '~/config';
-import BaseLayout from '~/layouts/BaseLayout.astro';
+import PageFrame from '~/components/PageFrame.astro';
+import { site } from '~/config';
+import BareLayout from '~/layouts/BareLayout.astro';
+import { career } from '~/lib/career';
+
+const skillTags = [
+  'Systems design',
+  'Design systems',
+  'Data visualization',
+  'Full-stack',
+  'Agentic UI',
+];
 ---
 
-<BaseLayout title="About" description={`About ${site.name} — ${site.role}.`}>
-  <div class="prose max-w-measure">
-    <h1>About</h1>
-    <p>
-      Replace this with two or three paragraphs in your own voice: what you build, the kind of
-      problems you like, and what you're looking for next. Recruiters read this page more carefully
-      than any other — it's worth more of your time than the CSS.
-    </p>
-    <h2>Now</h2>
-    <p>What you're working on at the moment.</p>
-    <h2>Elsewhere</h2>
-    <ul>
-      {
-        socials.map((social) => (
-          <li>
-            <a href={social.href} rel="me noopener">
-              {social.label}
-            </a>
-          </li>
-        ))
-      }
-      <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-    </ul>
+<BareLayout title="About" description={`About ${site.name} — ${site.role}.`}>
+  <div class="pv-about" data-pv-about>
+    <PageFrame
+      chrome="dark"
+      topRight={`00 / ${String(career.length).padStart(2, '0')}`}
+      pageNumber="P.02"
+      current="about"
+    />
+
+    <section class="pv-about-hero">
+      <div class="pv-eyebrow">// about</div>
+      <h1 class="pv-about-title">Design engineer, mostly. Product designer, always.</h1>
+      <p class="pv-about-intro">
+        Fifteen years moving between design and engineering, usually on teams too small to separate
+        the two cleanly. I like products where the interesting problem is structural — how
+        information is organized, how a system stays legible as it grows — more than the interesting
+        problem being decorative.
+      </p>
+      <div class="pv-about-tags">
+        {skillTags.map((s) => <div class="pv-about-tag">{s}</div>)}
+      </div>
+      <div class="pv-about-scroll-hint">scroll — career, as a graph ↓</div>
+    </section>
+
+    <section class="pv-graph-section" data-graph-section>
+      <div class="pv-graph-overlay">
+        <svg class="pv-graph-svg" data-graph-svg aria-hidden="true"></svg>
+        <div class="pv-company-layer" data-company-layer></div>
+      </div>
+      <div>
+        {
+          career.map((c) => (
+            <div class="pv-chapter" data-chapter>
+              <div class="pv-chapter-years">{c.years}</div>
+              <h2 class="pv-chapter-name">{c.name}</h2>
+              <div class="pv-chapter-role">{c.role}</div>
+              <p class="pv-chapter-blurb">{c.blurb}</p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="pv-cta-section" data-cta-section>
+      <div class="pv-cta-wrap">
+        <div class="pv-cta-copy">
+          <div class="pv-eyebrow">// next</div>
+          <h2 class="pv-cta-heading">See the work, or say hello.</h2>
+          <div class="pv-cta-links">
+            <a href="/" class="pv-cta-link pv-cta-link-primary">selected work →</a>
+            <a href="/contact/" class="pv-cta-link pv-cta-link-secondary">get in touch →</a>
+          </div>
+        </div>
+        <div class="pv-cta-graph">
+          <svg class="pv-cta-svg" data-cta-svg viewBox="0 0 260 170" aria-hidden="true"></svg>
+          <div class="pv-cta-company-layer" data-cta-company-layer></div>
+        </div>
+      </div>
+    </section>
   </div>
-</BaseLayout>
+</BareLayout>
+
+<script>
+  import { initAbout } from '~/scripts/about';
+  import { career } from '~/lib/career';
+
+  const root = document.querySelector<HTMLElement>('[data-pv-about]');
+  if (root) initAbout(root, career);
+</script>
+
+<style>
+  .pv-about {
+    position: relative;
+    background: var(--color-pv-hero-bg);
+    color: var(--color-pv-ink-on-dark);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+  }
+
+  .pv-eyebrow {
+    font-family: var(--font-label);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-pv-sig-blue);
+    margin-bottom: 1.25rem;
+  }
+
+  .pv-about-hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 8vw;
+  }
+  .pv-about-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(36px, 5.5vw, 78px);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+    margin: 0;
+    max-width: 14ch;
+  }
+  .pv-about-intro {
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--color-pv-muted-on-dark);
+    max-width: 52ch;
+    margin-top: 1.75rem;
+  }
+  .pv-about-tags {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+  }
+  .pv-about-tag {
+    font-family: var(--font-label);
+    font-size: 11px;
+    color: var(--color-pv-muted-on-dark);
+    padding: 6px 14px 6px 0;
+    border-right: 1px solid var(--color-pv-border-on-dark);
+    margin-right: 14px;
+    text-transform: lowercase;
+  }
+  .pv-about-scroll-hint {
+    margin-top: 3.5rem;
+    font-family: var(--font-label);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--color-pv-sig-blue);
+  }
+
+  .pv-graph-section {
+    position: relative;
+    padding: 0 8vw;
+  }
+  .pv-graph-overlay {
+    position: absolute;
+    top: 0;
+    left: 8vw;
+    right: 8vw;
+    pointer-events: none;
+  }
+  .pv-graph-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .pv-company-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+  }
+  :global(.pv-company-node) {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border-style: solid;
+    background: var(--color-pv-hero-bg);
+  }
+
+  .pv-chapter {
+    min-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8vh 0 8vh 300px;
+    border-top: 1px solid var(--color-pv-border-on-dark);
+  }
+  .pv-chapter-years {
+    font-family: var(--font-label);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--color-pv-sig-gold);
+    margin-bottom: 0.75rem;
+  }
+  .pv-chapter-name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 28px;
+    margin: 0 0 0.35rem 0;
+    letter-spacing: -0.01em;
+  }
+  .pv-chapter-role {
+    font-size: 15px;
+    color: var(--color-pv-sig-blue);
+    margin-bottom: 1.1rem;
+  }
+  .pv-chapter-blurb {
+    font-size: 16px;
+    line-height: 1.75;
+    color: var(--color-pv-muted-on-dark);
+    max-width: 52ch;
+  }
+
+  .pv-cta-section {
+    position: relative;
+    min-height: 60vh;
+    background: var(--color-pv-fold-bg);
+    border-top: 1px solid var(--color-pv-border-on-dark);
+    padding: 6vh 8vw;
+    display: flex;
+    align-items: center;
+    --pv-cta-fade: 0;
+  }
+  .pv-cta-wrap {
+    display: flex;
+    align-items: center;
+    gap: 64px;
+    flex-wrap: wrap;
+  }
+  .pv-cta-copy {
+    max-width: 38ch;
+    flex: none;
+  }
+  .pv-cta-heading {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(28px, 3.6vw, 44px);
+    line-height: 1.15;
+    margin: 0 0 2rem 0;
+    letter-spacing: -0.01em;
+  }
+  .pv-cta-links {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .pv-cta-link {
+    font-family: var(--font-label);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    padding: 12px 20px;
+    text-transform: uppercase;
+    border: 1px solid;
+  }
+  .pv-cta-link-primary {
+    color: var(--color-pv-sig-blue);
+    border-color: var(--color-pv-sig-blue);
+  }
+  .pv-cta-link-secondary {
+    color: var(--color-pv-muted-on-dark);
+    border-color: var(--color-pv-border-on-dark);
+  }
+  .pv-cta-graph {
+    position: relative;
+    width: 260px;
+    height: 170px;
+    flex: none;
+    opacity: var(--pv-cta-fade);
+  }
+  .pv-cta-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  :global(.pv-cta-company-node) {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    border: 1.5px solid var(--color-pv-muted-on-dark);
+    background: var(--color-pv-fold-bg);
+  }
+
+  @media (max-width: 900px) {
+    .pv-chapter {
+      padding-left: 0;
+    }
+    .pv-graph-overlay {
+      display: none;
+    }
+  }
+</style>

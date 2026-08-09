@@ -1,0 +1,151 @@
+---
+/**
+ * The corner-bracket screenshot frame used in a project hero and case study
+ * grid. Renders a real Sanity image when one exists, or a labeled
+ * placeholder otherwise — both first-class, since most projects here ship
+ * with placeholder frames until real screenshots are dropped in.
+ *
+ * Aspect ratio is per-image, not forced to one convention: pass it
+ * explicitly, or it falls back to the image's own metadata, or finally to
+ * `fallbackRatio`. See handoff note — real product screenshots are often
+ * wide enterprise dashboards, not a uniform 4:3/16:10.
+ */
+import SanityImage from '~/components/SanityImage.astro';
+import type { SanityImage as SanityImageType } from '~/lib/sanity/schema';
+
+interface Props {
+  image?: SanityImageType;
+  accentColor: string;
+  figLabel: string;
+  fallbackRatio?: number;
+  aspectRatio?: number;
+  width?: number;
+  /** True inside the dark hero section; false on the light case-study surface. */
+  onDark?: boolean;
+}
+
+const {
+  image,
+  accentColor,
+  figLabel,
+  fallbackRatio = 4 / 3,
+  aspectRatio: explicitRatio,
+  width = 960,
+  onDark = true,
+} = Astro.props;
+
+const aspectRatio = explicitRatio ?? image?.asset.aspectRatio ?? fallbackRatio;
+const ratioLabel = `${Math.round(aspectRatio * 100) / 100}:1`;
+---
+
+<figure class="pv-framed-image" data-on-dark={onDark ? '' : undefined}>
+  <div class="pv-frame-box" style={`--pv-accent:${accentColor}; aspect-ratio:${aspectRatio};`}>
+    <span class="pv-corner pv-corner-tl"></span>
+    <span class="pv-corner pv-corner-tr"></span>
+    <span class="pv-corner pv-corner-bl"></span>
+    <span class="pv-corner pv-corner-br"></span>
+    <div class="pv-frame-inner">
+      {
+        image ? (
+          <SanityImage image={image} width={width} sizes="(min-width: 960px) 960px, 100vw" />
+        ) : (
+          <span class="pv-frame-placeholder">
+            product screenshot
+            <br />
+            or device frame
+          </span>
+        )
+      }
+    </div>
+  </div>
+  <figcaption class="pv-frame-caption">
+    <span>{figLabel}</span><span>{ratioLabel}</span>
+  </figcaption>
+</figure>
+
+<style is:global>
+  /* Global (not scoped): the Gallery's client script builds this same markup
+     by hand for the in-page project view, and needs these exact rules. */
+  .pv-framed-image {
+    margin: 0;
+  }
+  .pv-frame-box {
+    position: relative;
+    padding: 12px;
+  }
+  .pv-corner {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-color: var(--pv-accent);
+    border-style: solid;
+    border-width: 0;
+  }
+  .pv-corner-tl {
+    top: 0;
+    left: 0;
+    border-top-width: 1px;
+    border-left-width: 1px;
+  }
+  .pv-corner-tr {
+    top: 0;
+    right: 0;
+    border-top-width: 1px;
+    border-right-width: 1px;
+  }
+  .pv-corner-bl {
+    bottom: 0;
+    left: 0;
+    border-bottom-width: 1px;
+    border-left-width: 1px;
+  }
+  .pv-corner-br {
+    bottom: 0;
+    right: 0;
+    border-bottom-width: 1px;
+    border-right-width: 1px;
+  }
+  .pv-frame-inner {
+    background: var(--color-pv-cs-surface);
+    border: 1px solid var(--color-pv-cs-border);
+    aspect-ratio: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    height: 100%;
+  }
+  .pv-framed-image[data-on-dark] .pv-frame-inner {
+    background: #1b212c;
+    border-color: #2a313d;
+  }
+  .pv-frame-placeholder {
+    font-family: var(--font-label);
+    font-size: 11px;
+    color: var(--color-pv-muted-on-light);
+    text-align: center;
+    letter-spacing: 0.05em;
+  }
+  .pv-framed-image[data-on-dark] .pv-frame-placeholder {
+    color: var(--color-pv-muted-on-dark);
+  }
+  .pv-frame-inner :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 0;
+    border: none;
+  }
+  .pv-frame-caption {
+    font-family: var(--font-label);
+    font-size: 10px;
+    color: var(--color-pv-muted-on-light);
+    letter-spacing: 0.05em;
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .pv-framed-image[data-on-dark] .pv-frame-caption {
+    color: var(--color-pv-muted-on-dark);
+  }
+</style>

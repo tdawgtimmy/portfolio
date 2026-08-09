@@ -1,31 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
-import ProjectCard from '~/components/ProjectCard.astro';
-import BaseLayout from '~/layouts/BaseLayout.astro';
-import { isSanityConfigured } from '~/lib/sanity/client';
-
-const projects = await getCollection('projects');
+// The gallery graph at "/" is the work index now — this route survives only
+// for old links/bookmarks.
+return Astro.redirect('/', 301);
 ---
-
-<BaseLayout title="Work" description="Selected engineering work and case studies.">
-  <h1 class="text-3xl font-semibold tracking-tight">Work</h1>
-  <p class="mt-3 max-w-measure text-muted">
-    Case studies, with the constraints and trade-offs that shaped each one.
-  </p>
-
-  {
-    projects.length > 0 ? (
-      <div class="mt-10 grid gap-5 sm:grid-cols-2">
-        {projects.map((entry, index) => (
-          <ProjectCard project={entry.data} loading={index < 2 ? 'eager' : 'lazy'} />
-        ))}
-      </div>
-    ) : (
-      <p class="mt-10 rounded-lg border border-dashed border-border p-6 text-sm text-muted">
-        {isSanityConfigured
-          ? 'No published projects yet — add one in the Studio.'
-          : 'Sanity is not configured for this build, so CMS content is unavailable. See README → Connecting Sanity.'}
-      </p>
-    )
-  }
-</BaseLayout>

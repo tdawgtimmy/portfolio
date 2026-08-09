@@ -1,0 +1,154 @@
+---
+/**
+ * Fixed chrome shared by Gallery, About, and Contact: top/bottom ruled tick
+ * bars, the "TIM MAJOR" wordmark, a top-right label, a bottom-left page
+ * number, and the work/about/contact nav — all from the Claude Design
+ * prototype.
+ *
+ * `chrome` sets the *initial* color scheme ("dark" ink on a dark page, or
+ * "light" ink on a light page). Gallery needs to flip this at runtime as it
+ * transitions between the light grid and a dark project view, so every rule
+ * reads from a `--chrome-*` custom property keyed off `data-chrome` on the
+ * root element — the gallery script only ever has to change that attribute.
+ */
+interface Props {
+  chrome?: 'dark' | 'light';
+  topRight: string;
+  pageNumber: string;
+  current: 'work' | 'about' | 'contact';
+}
+
+const { chrome = 'dark', topRight, pageNumber, current } = Astro.props;
+
+const links = [
+  { key: 'work', href: '/', label: 'work' },
+  { key: 'about', href: '/about/', label: 'about' },
+  { key: 'contact', href: '/contact/', label: 'contact' },
+] as const;
+---
+
+<div class="pv-frame" data-chrome={chrome}>
+  <div class="pv-tickbar pv-tickbar-top" aria-hidden="true">
+    <div class="pv-tickbar-rule"></div>
+    {
+      Array.from({ length: 41 }).map((_, i) => (
+        <div class="pv-tick" style={`left:${(i / 40) * 100}%`} />
+      ))
+    }
+  </div>
+  <div class="pv-tickbar pv-tickbar-bottom" aria-hidden="true">
+    <div class="pv-tickbar-rule"></div>
+    {
+      Array.from({ length: 41 }).map((_, i) => (
+        <div class="pv-tick" style={`left:${(i / 40) * 100}%`} />
+      ))
+    }
+  </div>
+
+  <div class="pv-corner-label pv-corner-tl">TIM MAJOR</div>
+  <div class="pv-corner-label pv-corner-tr" data-chrome-topright>{topRight}</div>
+  <div class="pv-corner-label pv-corner-bl">{pageNumber}</div>
+  <nav class="pv-corner-label pv-corner-br" aria-label="Primary">
+    {
+      links.map((link) => (
+        <a
+          href={link.href}
+          class:list={['pv-nav-link', { 'pv-nav-link-current': link.key === current }]}
+        >
+          {link.label}
+        </a>
+      ))
+    }
+  </nav>
+</div>
+
+<style>
+  .pv-frame {
+    --chrome-rule: var(--color-pv-border-on-dark);
+    --chrome-soft: var(--color-pv-muted-on-dark);
+    --chrome-text: var(--color-pv-ink-on-dark);
+  }
+  .pv-frame[data-chrome='light'] {
+    --chrome-rule: #d8d5c9;
+    --chrome-soft: var(--color-pv-muted-on-light);
+    --chrome-text: var(--color-pv-ink-on-light);
+  }
+
+  .pv-tickbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    height: 24px;
+    z-index: 30;
+    pointer-events: none;
+  }
+  .pv-tickbar-top {
+    top: 0;
+  }
+  .pv-tickbar-bottom {
+    bottom: 0;
+  }
+  .pv-tickbar-rule {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--chrome-rule);
+  }
+  .pv-tickbar-top .pv-tickbar-rule {
+    bottom: 0;
+  }
+  .pv-tickbar-bottom .pv-tickbar-rule {
+    top: 0;
+  }
+  .pv-tick {
+    position: absolute;
+    width: 1px;
+    height: 8px;
+    background: var(--chrome-rule);
+  }
+  .pv-tickbar-top .pv-tick {
+    top: 0;
+  }
+  .pv-tickbar-bottom .pv-tick {
+    bottom: 0;
+  }
+
+  .pv-corner-label {
+    position: fixed;
+    font-family: var(--font-label);
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    color: var(--chrome-soft);
+    z-index: 30;
+  }
+  .pv-corner-tl {
+    top: 32px;
+    left: 6vw;
+  }
+  .pv-corner-tr {
+    top: 32px;
+    right: 6vw;
+    text-align: right;
+  }
+  .pv-corner-bl {
+    bottom: 32px;
+    left: 6vw;
+  }
+  .pv-corner-br {
+    bottom: 32px;
+    right: 6vw;
+    display: flex;
+    gap: 16px;
+    letter-spacing: 0.08em;
+  }
+  .pv-nav-link {
+    color: var(--chrome-soft);
+  }
+  .pv-nav-link:hover {
+    color: var(--color-pv-sig-red);
+  }
+  .pv-nav-link-current {
+    color: var(--chrome-text);
+  }
+</style>

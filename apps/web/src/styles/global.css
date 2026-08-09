@@ -18,6 +18,47 @@
   --spacing-measure: 68ch;
 }
 
+/**
+ * The brand system, imported from the Claude Design prototype (About /
+ * Gallery / Contact). This is a fixed, multi-surface brand — not a
+ * light/dark *toggle* — so it lives in its own namespace rather than
+ * overriding the generic --color-* tokens above, which still drive Notes
+ * and the plain project detail page (and do respect prefers-color-scheme).
+ *
+ * Three fixed surfaces, never interchanged (see handoff notes):
+ *   --pv-hero-bg   constant dark — every project hero, About, Contact
+ *   --pv-fold-bg   a distinct, slightly lighter dark — never the same value
+ *                  as hero-bg, reused when scrolling into a fold
+ *   --pv-cs-bg     light reading surface for long-form case study text
+ * `--pv-accent` is set per element (inline, from a project's `accentColor`)
+ * everywhere a project's own color is meant to show through; the two
+ * identity marks below are fixed regardless of which project is showing.
+ */
+@theme {
+  --font-display: 'Space Grotesk', var(--font-sans);
+  --font-label: 'JetBrains Mono', var(--font-mono);
+
+  --color-pv-hero-bg: #12151c;
+  --color-pv-fold-bg: #1b212c;
+  --color-pv-cs-bg: #f2f0ea;
+  --color-pv-cs-surface: #e9e6dd;
+  --color-pv-cs-border: #d9d6ca;
+  --color-pv-gallery-bg: #ffffff;
+
+  --color-pv-ink-on-dark: #e4e6e1;
+  --color-pv-muted-on-dark: #8a8f92;
+  --color-pv-border-on-dark: #2a313d;
+
+  --color-pv-ink-on-light: #1f231f;
+  --color-pv-muted-on-light: #5c6058;
+  --color-pv-border-on-light: #d8d5c9;
+
+  /* Tim's personal identity marks — fixed roles, never per-project. */
+  --color-pv-sig-blue: #5b87a6;
+  --color-pv-sig-gold: #b98b3d;
+  --color-pv-sig-red: #c1443c;
+}
+
 @media (prefers-color-scheme: dark) {
   @theme {
     --color-canvas: oklch(17% 0.012 260);

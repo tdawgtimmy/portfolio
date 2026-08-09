@@ -1,69 +1,82 @@
 ---
 import { getCollection } from 'astro:content';
-import ProjectCard from '~/components/ProjectCard.astro';
+import Gallery from '~/components/Gallery.astro';
 import { site } from '~/config';
-import BaseLayout from '~/layouts/BaseLayout.astro';
+import BareLayout from '~/layouts/BareLayout.astro';
+import type { GalleryImage, GalleryProject } from '~/lib/gallery-types';
+import { isSanityConfigured } from '~/lib/sanity/client';
+import { srcSetFor, urlFor } from '~/lib/sanity/image';
+import type { SanityImage } from '~/lib/sanity/schema';
 
-const projects = await getCollection('projects');
-const featured = projects.filter((entry) => entry.data.featured).slice(0, 4);
-const shown = featured.length > 0 ? featured : projects.slice(0, 4);
+const entries = (await getCollection('projects')).sort(
+  (a, b) =>
+    a.data.order - b.data.order || b.data.publishedAt.getTime() - a.data.publishedAt.getTime(),
+);
 
-const notes = (await getCollection('notes', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime())
-  .slice(0, 3);
+function toGalleryImage(image: SanityImage | undefined, width: number): GalleryImage | null {
+  const src = image ? urlFor(image, { width }) : null;
+  if (!image || !src) return null;
+  return {
+    src,
+    srcset: srcSetFor(image, width),
+    alt: image.alt,
+    aspectRatio: image.asset.aspectRatio ?? 4 / 3,
+    lqip: image.asset.lqip,
+    dominantColor: image.asset.dominantColor,
+  };
+}
+
+const projects: GalleryProject[] = entries.map(({ data }) => ({
+  id: data.slug,
+  href: `/work/${data.slug}/`,
+  name: data.title,
+  accent: data.accentColor,
+  skills: data.skills,
+  tagline: data.skills.slice(0, 2).join(' · '),
+  desc: data.summary,
+  challenge: data.challenge,
+  year: data.period,
+  role: data.role,
+  cover: toGalleryImage(data.cover, 960),
+  screenshots: data.screenshots
+    .slice(0, 2)
+    .map((s) => toGalleryImage(s, 960)!)
+    .filter(Boolean),
+  fullWriteupUrl: data.fullWriteupUrl ?? null,
+}));
 ---
 
-<BaseLayout title={site.name} description={site.description}>
-  <section class="max-w-measure">
-    <h1 class="text-4xl font-semibold tracking-tight text-balance md:text-5xl">
-      {site.name}
-    </h1>
-    <p class="mt-4 text-lg text-muted text-pretty">
-      {site.role}. I build fast, accessible web products — and care as much about the pipeline that
-      ships them as the pixels that land.
-    </p>
-    <p class="mt-6">
-      <a
-        href="/work/"
-        class="inline-block rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-ink"
-      >
-        See selected work
-      </a>
-    </p>
-  </section>
-
+<BareLayout title={site.name} description={site.description}>
   {
-    shown.length > 0 && (
-      <section class="mt-16" aria-labelledby="featured-heading">
-        <h2 id="featured-heading" class="text-sm font-semibold tracking-wide text-muted uppercase">
-          Selected work
-        </h2>
-        <div class="mt-6 grid gap-5 sm:grid-cols-2">
-          {shown.map((entry, index) => (
-            <ProjectCard project={entry.data} loading={index < 2 ? 'eager' : 'lazy'} />
-          ))}
-        </div>
-      </section>
+    projects.length > 0 ? (
+      <Gallery projects={projects} />
+    ) : (
+      <div class="pv-empty">
+        <h1>{site.name}</h1>
+        <p>{site.role}.</p>
+        <p>
+          {isSanityConfigured
+            ? 'No published projects yet — add one in the Studio.'
+            : 'Sanity is not configured for this build, so the work graph is empty. See README → Connecting Sanity.'}
+        </p>
+      </div>
     )
   }
+</BareLayout>
 
-  {
-    notes.length > 0 && (
-      <section class="mt-16" aria-labelledby="notes-heading">
-        <h2 id="notes-heading" class="text-sm font-semibold tracking-wide text-muted uppercase">
-          Recent notes
-        </h2>
-        <ul class="mt-6 divide-y divide-border border-y border-border">
-          {notes.map((note) => (
-            <li class="py-4">
-              <a href={`/notes/${note.id}/`} class="group flex flex-col gap-1">
-                <span class="font-medium group-hover:text-accent">{note.data.title}</span>
-                <span class="text-sm text-muted">{note.data.description}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )
+<style>
+  .pv-empty {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 8vw;
+    background: #12151c;
+    color: #e4e6e1;
+    font-family: var(--font-sans);
   }
-</BaseLayout>
+  .pv-empty h1 {
+    font-family: var(--font-display);
+    font-size: clamp(32px, 5vw, 56px);
+  }
+</style>

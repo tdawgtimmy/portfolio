@@ -25,22 +25,47 @@ export const sanityImageSchema = z.object({
 
 export type SanityImage = z.infer<typeof sanityImageSchema>;
 
+/**
+ * An optional GROQ projection field comes back as `null` (not omitted) when
+ * unset on the document, but Zod's `.optional()` only accepts `undefined`.
+ * Wrap an optional schema in this to accept either and normalize to
+ * `undefined`, so a project without a cover image or an external link
+ * doesn't fail validation.
+ *
+ * `z.preprocess`, not `.nullable().transform()`: Astro's content-layer type
+ * generator reflects the pre-transform (wrapped) schema shape for
+ * `ZodEffects`, so a `.nullable()` in that chain leaks `| null` into the
+ * generated `.astro/content.d.ts` regardless of what the transform actually
+ * returns. Preprocessing the raw input keeps the wrapped schema — the shape
+ * the generator sees — genuinely `T | undefined`, no `.nullable()` anywhere.
+ */
+function nullish<T extends z.ZodTypeAny>(schema: T) {
+  return z.preprocess((v) => (v === null ? undefined : v), schema.optional());
+}
+
 export const projectSchema = z.object({
   _id: z.string(),
   title: z.string(),
   slug: z.string(),
   summary: z.string(),
+  /** One or two sentences framing the problem — shown on the gallery fold. */
+  challenge: z.string(),
   role: z.string(),
   /** Year or range, e.g. "2024" or "2022–2024". */
   period: z.string(),
+  /** This project's signature color, e.g. "#3E9C8C". Structural site colors never vary. */
+  accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   // Required, not defaulted: PROJECTS_QUERY coalesces these so that the
   // parsed and unparsed shapes are identical. See the note there.
+  /** Taxonomy tags — drive the gallery graph's project↔skill edges. */
+  skills: z.array(z.string()),
   stack: z.array(z.string()),
-  liveUrl: z.string().url().optional(),
-  sourceUrl: z.string().url().optional(),
+  fullWriteupUrl: nullish(z.string().url()),
+  liveUrl: nullish(z.string().url()),
+  sourceUrl: nullish(z.string().url()),
   featured: z.boolean(),
   order: z.number(),
-  cover: sanityImageSchema.optional(),
+  cover: nullish(sanityImageSchema),
   screenshots: z.array(sanityImageSchema),
   /** Portable Text blocks, rendered by `PortableText.astro`. */
   body: z.array(z.unknown()),

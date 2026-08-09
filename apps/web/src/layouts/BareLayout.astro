@@ -1,0 +1,31 @@
+---
+/**
+ * For the bespoke, full-bleed pages (Gallery/About/Contact) that draw their
+ * own fixed chrome via <PageFrame> instead of <SiteHeader>/<SiteFooter> —
+ * everything BaseLayout provides except the header, footer, and padded
+ * <main>.
+ */
+import BaseHead from '~/components/BaseHead.astro';
+import { site } from '~/config';
+import '~/styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = site.description } = Astro.props;
+---
+
+<!doctype html>
+<html lang={site.locale}>
+  <head>
+    <BaseHead title={title} description={description} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <main id="main">
+      <slot />
+    </main>
+  </body>
+</html>

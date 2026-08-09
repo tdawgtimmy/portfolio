@@ -30,8 +30,11 @@ describe('projectSchema', () => {
     title: 'Arc Lens',
     slug: 'arc-lens',
     summary: 'A telemetry viewer for distributed traces.',
+    challenge: 'How do you make a trace legible before you know what broke?',
     role: 'Lead engineer',
     period: '2024',
+    accentColor: '#3E9C8C',
+    skills: ['Data visualization'],
     stack: [],
     featured: false,
     order: 0,
@@ -64,5 +67,18 @@ describe('projectSchema', () => {
   it('rejects a non-URL liveUrl', () => {
     const result = projectSchema.safeParse({ ...minimal, liveUrl: 'not-a-url' });
     expect(result.success).toBe(false);
+  });
+
+  it('rejects an accentColor that is not a hex value', () => {
+    const result = projectSchema.safeParse({ ...minimal, accentColor: 'teal' });
+    expect(result.success).toBe(false);
+  });
+
+  it('normalizes a GROQ-projected null optional field to undefined', () => {
+    // GROQ returns `null` (not an omitted key) for an unset optional field —
+    // liveUrl/sourceUrl/fullWriteupUrl/cover all go through this same path.
+    const parsed = projectSchema.parse({ ...minimal, liveUrl: null, cover: null });
+    expect(parsed.liveUrl).toBeUndefined();
+    expect(parsed.cover).toBeUndefined();
   });
 });

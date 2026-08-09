@@ -11,14 +11,18 @@ export const site = {
   email: 't.major86@gmail.com',
 } as const;
 
+// The bespoke pages (Gallery at "/", About, Contact) draw their own
+// work/about/contact nav via <PageFrame> and don't read this. This list is
+// for the plain pages that still use <SiteHeader> — Notes and the per-
+// project fallback route.
 export const nav = [
-  { href: '/', label: 'Home' },
-  { href: '/work/', label: 'Work' },
-  { href: '/notes/', label: 'Notes' },
+  { href: '/', label: 'Work' },
   { href: '/about/', label: 'About' },
+  { href: '/contact/', label: 'Contact' },
+  { href: '/notes/', label: 'Notes' },
 ] as const;
 
 export const socials = [
-  { href: 'https://github.com/', label: 'GitHub' },
-  { href: 'https://github.com/tdawgtimmy', label: 'LinkedIn' },
+  { href: 'https://github.com/tdawgtimmy', label: 'GitHub' },
+  { href: 'https://linkedin.com/in/t-major-vis', label: 'LinkedIn' },
 ] as const;

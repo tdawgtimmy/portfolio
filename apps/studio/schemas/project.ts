@@ -31,8 +31,19 @@ export const project = defineType({
       type: 'text',
       rows: 3,
       group: 'content',
-      description: 'One or two sentences. Used on cards and as the page meta description.',
+      description:
+        'One or two sentences. Used on the gallery hero and as the page meta description.',
       validation: (rule) => rule.required().max(200),
+    }),
+    defineField({
+      name: 'challenge',
+      title: 'Design challenge',
+      type: 'text',
+      rows: 3,
+      group: 'content',
+      description:
+        'One or two sentences framing the problem. Shown on the fold, between the hero and the case study.',
+      validation: (rule) => rule.required().max(320),
     }),
     defineField({
       name: 'role',
@@ -49,9 +60,32 @@ export const project = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
-      name: 'stack',
+      name: 'accentColor',
+      title: 'Accent color',
+      type: 'string',
+      group: 'content',
+      description:
+        'This project’s signature color — a hex value (e.g. #3E9C8C). Used for its gallery node, the expand transition, and headings on its project page. Structural site colors (hero/fold dark, the blue and gold identity marks) never change per project — only this does.',
+      validation: (rule) =>
+        rule.required().regex(/^#[0-9a-fA-F]{6}$/, { name: 'hex color', invert: false }),
+    }),
+    defineField({
+      name: 'skills',
+      title: 'Skills',
       type: 'array',
       group: 'content',
+      description:
+        'Taxonomy tags shared across projects, e.g. "Data visualization" or "Design systems". Drives the gallery graph — two projects sharing a skill are shown connected to the same skill node — and is shown as the tag line under the project’s node.',
+      of: [defineArrayMember({ type: 'string' })],
+      options: { layout: 'tags' },
+      validation: (rule) => rule.required().min(1),
+    }),
+    defineField({
+      name: 'stack',
+      title: 'Tech stack',
+      type: 'array',
+      group: 'content',
+      description: 'Tools/technologies, shown on the project detail page only (not the graph).',
       of: [defineArrayMember({ type: 'string' })],
       options: { layout: 'tags' },
     }),
@@ -101,6 +135,14 @@ export const project = defineType({
       type: 'array',
       group: 'media',
       of: [defineArrayMember({ type: 'richImage', name: 'image' })],
+    }),
+    defineField({
+      name: 'fullWriteupUrl',
+      title: 'Full write-up URL',
+      type: 'url',
+      group: 'meta',
+      description:
+        'Optional. If a fuller case study lives elsewhere (e.g. a PDF or a separate page), link it here — shown as a "read the full write-up" link inside the case study section.',
     }),
     defineField({
       name: 'liveUrl',

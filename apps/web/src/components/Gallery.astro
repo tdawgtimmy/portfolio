@@ -1,0 +1,441 @@
+---
+/**
+ * The "Selected work" landing experience: a force-directed graph of project
+ * nodes connected by shared skills, on a light gallery surface. Clicking a
+ * node grows a circle in that project's accent color to cover the screen,
+ * draining to the constant hero dark as it finishes — then reveals a
+ * hero → fold → case-study reading flow, in place, without a full page
+ * navigation. See handoff-claude-code.md for why this behaves the way it
+ * does.
+ *
+ * Project nodes are real `<a href="/work/{slug}/">` elements: with JS
+ * disabled (or on a slow connection before hydration), they're plain links
+ * to the static, fully server-rendered case study at that URL. The
+ * animation and in-page reveal are a progressive enhancement on top of
+ * that, not a replacement for it.
+ */
+import PageFrame from '~/components/PageFrame.astro';
+import type { GalleryProject } from '~/lib/gallery-types';
+
+interface Props {
+  projects: GalleryProject[];
+}
+
+const { projects } = Astro.props;
+---
+
+<div class="pv-gallery-root" data-pv-root>
+  <PageFrame chrome="light" topRight="SELECTED WORK" pageNumber="P.01" current="work" />
+
+  <div class="pv-gallery" data-pv-gallery>
+    <h1 class="pv-gallery-heading">Selected work</h1>
+    <p class="pv-gallery-sub">
+      Five projects, connected by the skills they share. Click one to open it.
+    </p>
+    <svg class="pv-gallery-svg" data-pv-svg aria-hidden="true"></svg>
+    <div class="pv-nodes" data-pv-nodes>
+      {
+        projects.map((p) => (
+          <a href={p.href} class="pv-node" data-pv-node={p.id}>
+            <span class="pv-node-dot" style={`background:#2C3B50; border-color:${p.accent};`}>
+              <span class="pv-node-dot-inner" style={`background:${p.accent};`} />
+            </span>
+            <span class="pv-node-name">{p.name}</span>
+            <span class="pv-node-tagline">{p.tagline}</span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="pv-circle" data-pv-circle></div>
+
+  <div class="pv-project-view" data-pv-project-view></div>
+</div>
+
+<script>
+  import { initGallery } from '~/scripts/gallery';
+  import type { GalleryProject } from '~/lib/gallery-types';
+
+  const root = document.querySelector<HTMLElement>('[data-pv-root]');
+  const dataEl = document.getElementById('pv-gallery-data');
+  if (root && dataEl?.textContent) {
+    const projects = JSON.parse(dataEl.textContent) as GalleryProject[];
+    initGallery(root, projects);
+  }
+</script>
+
+<script
+  is:inline
+  type="application/json"
+  id="pv-gallery-data"
+  set:html={JSON.stringify(projects).replace(/</g, '\\u003c')}
+/>
+
+<style>
+  .pv-gallery-root {
+    position: fixed;
+    inset: 0;
+    font-family: var(--font-sans);
+  }
+
+  .pv-gallery {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: var(--color-pv-gallery-bg);
+    transition: opacity 0.25s ease;
+  }
+
+  .pv-gallery-heading {
+    position: absolute;
+    top: 8vh;
+    left: 6vw;
+    z-index: 2;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(26px, 3.4vw, 42px);
+    color: var(--color-pv-ink-on-light);
+    margin: 0;
+  }
+  .pv-gallery-sub {
+    position: absolute;
+    top: calc(8vh + 52px);
+    left: 6vw;
+    z-index: 2;
+    font-size: 14px;
+    color: var(--color-pv-muted-on-light);
+    max-width: 34ch;
+    margin: 0;
+  }
+
+  .pv-gallery-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+
+  .pv-nodes {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .pv-node {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    text-decoration: none;
+    border-radius: 8px;
+  }
+  .pv-node:focus-visible {
+    outline: 2px solid var(--color-pv-sig-blue);
+    outline-offset: 4px;
+  }
+  .pv-node-dot {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    border-width: 2px;
+    border-style: solid;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease;
+  }
+  .pv-node:hover .pv-node-dot,
+  .pv-node:focus-visible .pv-node-dot {
+    transform: scale(1.04);
+  }
+  .pv-node-dot-inner {
+    width: 34%;
+    height: 34%;
+    border-radius: 50%;
+  }
+  .pv-node-name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 13px;
+    margin-top: 10px;
+    white-space: nowrap;
+    color: var(--color-pv-ink-on-light);
+  }
+  .pv-node-tagline {
+    font-family: var(--font-label);
+    font-size: 9px;
+    color: var(--color-pv-muted-on-light);
+    letter-spacing: 0.04em;
+    margin-top: 3px;
+    white-space: nowrap;
+  }
+
+  .pv-circle {
+    position: fixed;
+    z-index: 10;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .pv-project-view {
+    position: fixed;
+    inset: 0;
+    z-index: 11;
+    display: none;
+    opacity: 0;
+    background: var(--color-pv-hero-bg);
+    transition: opacity 0.35s ease;
+    overflow-y: auto;
+    /* proximity, not mandatory — mandatory trapped scroll at the fold and
+       blocked reaching the case study below it. */
+    scroll-snap-type: y proximity;
+  }
+
+  @media (max-width: 900px) {
+    .pv-gallery-heading {
+      font-size: 28px;
+    }
+    .pv-node-dot {
+      width: 88px;
+      height: 88px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pv-circle {
+      transition: none !important;
+    }
+  }
+</style>
+
+<style is:global>
+  /* Global: built by the client script for the in-page project view, so it
+     can't rely on Astro's per-component scoping. */
+  .pv-back-btn {
+    position: fixed;
+    top: 58px;
+    left: 6vw;
+    z-index: 31;
+    font-family: var(--font-label);
+    font-size: 11px;
+    color: var(--color-pv-muted-on-dark);
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+  }
+  .pv-back-btn:hover {
+    color: var(--color-pv-ink-on-dark);
+  }
+
+  .pv-hero-section {
+    min-height: 100vh;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 0 8vw;
+    background: var(--color-pv-hero-bg);
+    position: relative;
+  }
+  .pv-hero-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 6vw;
+    align-items: center;
+    width: 100%;
+  }
+  .pv-hero-eyebrow {
+    font-family: var(--font-label);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1.25rem;
+  }
+  .pv-hero-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(36px, 5.2vw, 76px);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+    color: var(--color-pv-ink-on-dark);
+    margin: 0;
+  }
+  .pv-hero-desc {
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--color-pv-muted-on-dark);
+    max-width: 46ch;
+    margin-top: 1.5rem;
+  }
+  .pv-hero-tags {
+    display: flex;
+    gap: 0;
+    margin-top: 1.75rem;
+    flex-wrap: wrap;
+  }
+  .pv-hero-tag {
+    font-family: var(--font-label);
+    font-size: 11px;
+    color: var(--color-pv-muted-on-dark);
+    padding: 6px 14px 6px 0;
+    border-right: 1px solid var(--color-pv-border-on-dark);
+    margin-right: 14px;
+  }
+  .pv-hero-scroll-hint {
+    position: absolute;
+    bottom: 8vh;
+    left: 8vw;
+    font-family: var(--font-label);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+
+  .pv-fold-section {
+    min-height: 100vh;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 0 8vw;
+    background: var(--color-pv-fold-bg);
+    border-top: 1px solid var(--color-pv-border-on-dark);
+  }
+  .pv-fold-eyebrow {
+    font-family: var(--font-label);
+    font-size: 11px;
+    color: var(--color-pv-sig-blue);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+  .pv-fold-text {
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--color-pv-ink-on-dark);
+    max-width: 56ch;
+    margin-bottom: 1.25rem;
+  }
+  .pv-case-toggle {
+    margin-top: 0.5rem;
+    font-family: var(--font-label);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    background: transparent;
+    border: 1px solid;
+    padding: 12px 20px;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+
+  .pv-divider {
+    height: 0;
+    overflow: hidden;
+    background: var(--color-pv-cs-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: height 0.4s ease;
+  }
+  .pv-divider[data-open='true'] {
+    height: 64px;
+  }
+  .pv-divider-rule {
+    flex: 1;
+    max-width: 35vw;
+    height: 0;
+    border-top: 1px dashed rgba(32, 36, 31, 0.15);
+  }
+  .pv-divider-label {
+    font-family: var(--font-label);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--color-pv-muted-on-light);
+    text-transform: uppercase;
+    white-space: nowrap;
+    padding: 0 12px;
+  }
+
+  /* The scrollHeight-cap problem from the prototype, solved without JS
+     measurement: an intrinsic-size grid track collapses to 0fr and expands
+     to 1fr, so the case study can be any length without a guessed max-height. */
+  .pv-case-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    background: var(--color-pv-cs-bg);
+    transition: grid-template-rows 0.5s ease;
+  }
+  .pv-case-collapse[data-open='true'] {
+    grid-template-rows: 1fr;
+  }
+  .pv-case-inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+  .pv-case-content {
+    padding: 8vh 8vw;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .pv-case-meta {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 1.75rem;
+    font-family: var(--font-label);
+    font-size: 11px;
+    color: var(--color-pv-muted-on-light);
+  }
+  .pv-case-heading {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 26px;
+    margin: 0 0 1rem 0;
+    letter-spacing: -0.01em;
+    color: var(--color-pv-ink-on-light);
+  }
+  .pv-case-teaser {
+    font-size: 16px;
+    line-height: 1.75;
+    color: var(--color-pv-muted-on-light);
+    max-width: 64ch;
+  }
+  .pv-case-link {
+    display: inline-block;
+    margin-top: 1.25rem;
+    font-family: var(--font-label);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    border-bottom: 1px solid;
+    padding-bottom: 2px;
+  }
+  .pv-case-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 32px;
+    margin-top: 2.5rem;
+  }
+
+  @media (max-width: 900px) {
+    .pv-hero-grid {
+      grid-template-columns: 1fr;
+      gap: 6vh;
+    }
+    .pv-case-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
