@@ -4,6 +4,7 @@ import { site, socials } from '~/config';
 import BareLayout from '~/layouts/BareLayout.astro';
 
 const linkedin = socials.find((s) => s.label === 'LinkedIn');
+const github = socials.find((s) => s.label === 'GitHub');
 ---
 
 <BareLayout title="Contact" description={`Get in touch with ${site.name}.`}>
@@ -12,7 +13,8 @@ const linkedin = socials.find((s) => s.label === 'LinkedIn');
 
     <div class="pv-contact-main">
       <div class="pv-eyebrow">// get in touch</div>
-      <h1 class="pv-contact-title">Open to design engineering roles and select freelance work.</h1>
+      <h1 class="pv-contact-title">Open to design engineering roles.</h1>
+      <div class="pv-contact-location">Kansas City, MO · open to remote</div>
 
       <a href={`mailto:${site.email}`} class="pv-contact-email">{site.email}</a>
 
@@ -24,14 +26,18 @@ const linkedin = socials.find((s) => s.label === 'LinkedIn');
             </a>
           )
         }
+        {
+          github && (
+            <a href={github.href} rel="me noopener" class="pv-contact-link">
+              github ↗
+            </a>
+          )
+        }
       </div>
     </div>
 
     <div class="pv-contact-footer">
-      <div class="pv-contact-footer-item">based in salt lake city, ut · open to remote</div>
-      <div class="pv-contact-footer-item pv-contact-footer-accent">
-        available from september 2026
-      </div>
+      <div class="pv-contact-footer-item pv-contact-footer-accent">available now</div>
     </div>
   </div>
 </BareLayout>
@@ -74,6 +80,15 @@ const linkedin = socials.find((s) => s.label === 'LinkedIn');
     max-width: 16ch;
   }
 
+  .pv-contact-location {
+    font-family: var(--font-label);
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-pv-muted-on-dark);
+    margin-top: 0.75rem;
+  }
+
   .pv-contact-email {
     display: inline-block;
     margin-top: 3rem;
@@ -112,10 +127,7 @@ const linkedin = socials.find((s) => s.label === 'LinkedIn');
     border-top: 1px solid var(--color-pv-border-on-dark);
     padding: 28px 8vw;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
   }
   .pv-contact-footer-item {
     font-family: var(--font-label);
