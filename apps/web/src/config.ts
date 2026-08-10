@@ -9,6 +9,7 @@ export const site = {
   url: import.meta.env.PUBLIC_SITE_URL || 'https://tmajor.design',
   locale: 'en',
   email: 'tim@tmajor.design',
+  resumeUrl: '/Tim_Major_Resume.pdf',
 } as const;
 
 // The bespoke pages (Gallery at "/", About, Contact) draw their own
@@ -20,6 +21,7 @@ export const nav = [
   { href: '/about/', label: 'About' },
   { href: '/contact/', label: 'Contact' },
   { href: '/notes/', label: 'Notes' },
+  { href: site.resumeUrl, label: 'Resume', download: true },
 ] as const;
 
 export const socials = [

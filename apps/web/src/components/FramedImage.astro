@@ -1,22 +1,28 @@
 ---
 /**
  * The corner-bracket screenshot frame used in a project hero and case study
- * grid. Renders a real Sanity image when one exists, or a labeled
- * placeholder otherwise — both first-class, since most projects here ship
- * with placeholder frames until real screenshots are dropped in.
+ * grid. Renders a real Sanity image when one exists, a link when the work
+ * lives on someone else's site (`link`), or a labeled placeholder otherwise
+ * — all first-class, since most projects here ship with placeholder frames
+ * until real screenshots are dropped in.
  *
  * Aspect ratio is per-image, not forced to one convention: pass it
  * explicitly, or it falls back to the image's own metadata, or finally to
  * `fallbackRatio`. See handoff note — real product screenshots are often
  * wide enterprise dashboards, not a uniform 4:3/16:10.
+ *
+ * Styling lives in project-view.css, not a scoped/component style here — see
+ * that file's header comment. A component-scoped style only ships with pages
+ * that render this component server-side, and the gallery lifts this markup
+ * onto pages (the home page) that never do.
  */
 import SanityImage from '~/components/SanityImage.astro';
 import type { SanityImage as SanityImageType } from '~/lib/sanity/schema';
 
 interface Props {
   image?: SanityImageType;
+  link?: { label: string; url: string };
   accentColor: string;
-  figLabel: string;
   fallbackRatio?: number;
   aspectRatio?: number;
   width?: number;
@@ -26,8 +32,8 @@ interface Props {
 
 const {
   image,
+  link,
   accentColor,
-  figLabel,
   fallbackRatio = 4 / 3,
   aspectRatio: explicitRatio,
   width = 960,
@@ -35,7 +41,6 @@ const {
 } = Astro.props;
 
 const aspectRatio = explicitRatio ?? image?.asset.aspectRatio ?? fallbackRatio;
-const ratioLabel = `${Math.round(aspectRatio * 100) / 100}:1`;
 ---
 
 <figure class="pv-framed-image" data-on-dark={onDark ? '' : undefined}>
@@ -45,7 +50,11 @@ const ratioLabel = `${Math.round(aspectRatio * 100) / 100}:1`;
     <span class="pv-shot-corner pv-shot-corner-br"></span>
     <div class="pv-frame-inner">
       {
-        image ? (
+        link ? (
+          <a class="pv-frame-link" href={link.url} target="_blank" rel="noopener">
+            {link.label} ↗
+          </a>
+        ) : image ? (
           <SanityImage image={image} width={width} sizes="(min-width: 960px) 960px, 100vw" />
         ) : (
           <span class="pv-frame-placeholder">
@@ -57,92 +66,4 @@ const ratioLabel = `${Math.round(aspectRatio * 100) / 100}:1`;
       }
     </div>
   </div>
-  <figcaption class="pv-frame-caption">
-    <span>{figLabel}</span><span>{ratioLabel}</span>
-  </figcaption>
 </figure>
-
-<style is:global>
-  /* Global (not scoped): fetched project-view HTML gets injected into the
-     Gallery's SPA without its own <style> tag coming along, so these rules
-     have to already be loaded document-wide to still apply. Named
-     `pv-shot-corner*` rather than the shorter `pv-corner*` so they can't
-     collide with unrelated same-named classes elsewhere on the page — they
-     used to, and leaked borders onto PageFrame's fixed corner labels. */
-  .pv-framed-image {
-    margin: 0;
-  }
-  .pv-frame-box {
-    position: relative;
-    padding: 12px;
-  }
-  .pv-shot-corner {
-    position: absolute;
-    width: 12px;
-    height: 12px;
-    border-color: var(--pv-accent);
-    border-style: solid;
-    border-width: 0;
-  }
-  .pv-shot-corner-tl {
-    top: 0;
-    left: 0;
-    border-top-width: 1px;
-    border-left-width: 1px;
-  }
-  .pv-shot-corner-tr {
-    top: 0;
-    right: 0;
-    border-top-width: 1px;
-    border-right-width: 1px;
-  }
-  .pv-shot-corner-br {
-    bottom: 0;
-    right: 0;
-    border-bottom-width: 1px;
-    border-right-width: 1px;
-  }
-  .pv-frame-inner {
-    background: var(--color-pv-cs-surface);
-    border: 1px solid var(--color-pv-cs-border);
-    aspect-ratio: inherit;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    height: 100%;
-  }
-  .pv-framed-image[data-on-dark] .pv-frame-inner {
-    background: #1b212c;
-    border-color: #2a313d;
-  }
-  .pv-frame-placeholder {
-    font-family: var(--font-label);
-    font-size: 11px;
-    color: var(--color-pv-muted-on-light);
-    text-align: center;
-    letter-spacing: 0.05em;
-  }
-  .pv-framed-image[data-on-dark] .pv-frame-placeholder {
-    color: var(--color-pv-muted-on-dark);
-  }
-  .pv-frame-inner :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 0;
-    border: none;
-  }
-  .pv-frame-caption {
-    font-family: var(--font-label);
-    font-size: 10px;
-    color: var(--color-pv-muted-on-light);
-    letter-spacing: 0.05em;
-    margin-top: 10px;
-    display: flex;
-    justify-content: space-between;
-  }
-  .pv-framed-image[data-on-dark] .pv-frame-caption {
-    color: var(--color-pv-muted-on-dark);
-  }
-</style>

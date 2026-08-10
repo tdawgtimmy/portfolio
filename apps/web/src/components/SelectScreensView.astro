@@ -61,24 +61,72 @@ const blocks = project.blocks.map((block: ScreensBlock) => {
                 </div>
               );
             case 'screen': {
-              const multi = block.images.length > 1;
+              // A justified row, not a cropped grid, for two images: each
+              // image's flex-grow is its own aspect ratio, with the shared
+              // row height set by the container's aspect-ratio (sum of the
+              // individual ratios). Since flex-basis is 0, each image's
+              // rendered box works out to exactly its natural aspect ratio —
+              // full-bleed, no cover-crop. Three or more images switch to a
+              // fixed 2-column grid instead, since a single justified row
+              // would get too thin a slice per screen to read.
+              const layout =
+                block.images.length > 2 ? 'grid' : block.images.length > 1 ? 'row' : 'single';
+              const rowRatio = block.images.reduce((sum, img) => sum + img.aspectRatio, 0);
               return (
                 <div class="ss-screen">
                   <div class="ss-screen-frame">
                     <span class="ss-corner ss-corner-tl" />
                     <span class="ss-corner ss-corner-tr" />
                     <span class="ss-corner ss-corner-br" />
-                    <div class:list={['ss-screen-media', multi && 'ss-screen-media-grid']}>
+                    <div
+                      class:list={[
+                        'ss-screen-media',
+                        layout === 'row' && 'ss-screen-media-row',
+                        layout === 'grid' && 'ss-screen-media-grid',
+                      ]}
+                      style={layout === 'row' ? `aspect-ratio:${rowRatio};` : undefined}
+                    >
                       {block.images.map((image) => (
-                        <img
-                          src={urlForAssetId(image.assetId, { width: 960 }) ?? ''}
-                          srcset={srcSetForAssetId(image.assetId, 960)}
-                          sizes="(min-width: 960px) 960px, 100vw"
-                          alt={image.alt}
-                          loading="lazy"
-                          decoding="async"
-                          style={`aspect-ratio:${image.aspectRatio};`}
-                        />
+                        <span
+                          class="ss-screen-item"
+                          data-lightbox-scope
+                          style={
+                            layout === 'row'
+                              ? `flex:${image.aspectRatio} 1 0;`
+                              : `aspect-ratio:${image.aspectRatio};`
+                          }
+                        >
+                          <button
+                            type="button"
+                            class="ss-screen-trigger"
+                            data-lightbox-trigger
+                            aria-label={`View larger: ${image.alt}`}
+                          >
+                            <img
+                              src={urlForAssetId(image.assetId, { width: 960 }) ?? ''}
+                              srcset={srcSetForAssetId(image.assetId, 960)}
+                              sizes="(min-width: 960px) 960px, 100vw"
+                              alt={image.alt}
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          </button>
+                          <dialog class="ss-lightbox" data-lightbox-dialog>
+                            <button
+                              type="button"
+                              class="ss-lightbox-close"
+                              data-lightbox-close
+                              aria-label="Close"
+                            >
+                              ✕
+                            </button>
+                            <img
+                              src={urlForAssetId(image.assetId, { width: 2000 }) ?? ''}
+                              srcset={srcSetForAssetId(image.assetId, 2000)}
+                              alt={image.alt}
+                            />
+                          </dialog>
+                        </span>
                       ))}
                     </div>
                   </div>

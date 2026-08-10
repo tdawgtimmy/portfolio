@@ -64,6 +64,23 @@ export const atAGlanceSchema = z.object({
 
 export type AtAGlance = z.infer<typeof atAGlanceSchema>;
 
+/** An extra CTA button shown next to "tell me more" — a live demo, Storybook, etc. */
+export const projectLinkSchema = z.object({
+  label: z.string(),
+  url: z.string(),
+  /** Arrow icon only (↗ vs →) — independent of whether it opens in a new tab. */
+  external: z.boolean(),
+  newTab: z.boolean(),
+});
+
+export type ProjectLink = z.infer<typeof projectLinkSchema>;
+
+/** Replaces the hero frame's cover image when the work lives on someone else's site. */
+export const heroLinkSchema = z.object({
+  label: z.string(),
+  url: z.string().url(),
+});
+
 export const projectSchema = z.object({
   _id: z.string(),
   title: z.string(),
@@ -89,6 +106,9 @@ export const projectSchema = z.object({
   featured: z.boolean(),
   order: z.number(),
   cover: nullish(sanityImageSchema),
+  heroBlank: z.boolean(),
+  heroLink: nullish(heroLinkSchema),
+  links: z.array(projectLinkSchema),
   screenshots: z.array(sanityImageSchema),
   /** Portable Text blocks, rendered by `PortableText.astro`. */
   body: z.array(z.unknown()),

@@ -1,0 +1,72 @@
+---
+import { z } from 'astro/zod';
+import { srcSetFor, urlFor } from '~/lib/sanity/image';
+import { sanityImageSchema } from '~/lib/sanity/schema';
+
+/**
+ * Two related figures shown side by side, smaller than a full-width Figure.
+ * Shares Figure.astro's frame/corner/lightbox treatment per image, but at
+ * half width and under a single shared label + caption.
+ */
+const schema = z.object({
+  label: z.string(),
+  caption: z.string(),
+  first: sanityImageSchema,
+  second: sanityImageSchema,
+  firstWidth: z.number().nullish(),
+  secondWidth: z.number().nullish(),
+});
+
+const node = schema.parse(Astro.props.node);
+const images = [node.first, node.second];
+const gridColumns = `${node.firstWidth ?? 1}fr ${node.secondWidth ?? 1}fr`;
+---
+
+<figure class="pv-figure-pair">
+  <div class="pv-figure-label">{node.label}</div>
+  <div class="pv-figure-pair-grid" style={`grid-template-columns:${gridColumns};`}>
+    {
+      images.map((image, i) => {
+        const src = urlFor(image, { width: 700 });
+        const fullSrc = urlFor(image, { width: 1600 });
+        const ratio = image.asset.aspectRatio ?? 1.6;
+        return (
+          <div class="pv-figure-frame" data-lightbox-scope>
+            <span class="pv-figure-corner" data-c="tl" />
+            <span class="pv-figure-corner" data-c="tr" />
+            <span class="pv-figure-corner" data-c="br" />
+            <div class="pv-figure-inner" style={`aspect-ratio:${ratio};`}>
+              <button
+                type="button"
+                class="pv-figure-trigger"
+                data-lightbox-trigger
+                aria-label={`View larger: ${image.alt}`}
+              >
+                <img
+                  src={src}
+                  srcset={srcSetFor(image, 700)}
+                  sizes="(min-width: 960px) 480px, 50vw"
+                  alt={image.alt}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </button>
+            </div>
+            <dialog class="pv-figure-lightbox" data-lightbox-dialog>
+              <button
+                type="button"
+                class="pv-figure-lightbox-close"
+                data-lightbox-close
+                aria-label="Close"
+              >
+                ✕
+              </button>
+              <img src={fullSrc} srcset={srcSetFor(image, 1600)} alt={image.alt} />
+            </dialog>
+          </div>
+        );
+      })
+    }
+  </div>
+  <figcaption class="pv-figure-caption">{node.caption}</figcaption>
+</figure>

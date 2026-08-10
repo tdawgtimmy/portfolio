@@ -14,32 +14,48 @@ const schema = z.object({
   caption: z.string(),
   aspectRatio: z.number().nullish(),
   image: sanityImageSchema.nullish(),
+  /** True for a diagram that already reads as artwork on the page — no screenshot-style frame or box. */
+  bare: z.boolean().nullish(),
 });
 
 const node = schema.parse(Astro.props.node);
 const image = node.image ?? undefined;
 
 const src = image ? urlFor(image, { width: 1200 }) : null;
+const fullSrc = image ? urlFor(image, { width: 2000 }) : null;
 const ratio = image?.asset.aspectRatio ?? node.aspectRatio ?? 1.6;
 ---
 
-<figure class="pv-figure">
+<figure class="pv-figure" data-lightbox-scope>
   <div class="pv-figure-label">{node.label}</div>
-  <div class="pv-figure-frame">
-    <span class="pv-figure-corner" data-c="tl"></span>
-    <span class="pv-figure-corner" data-c="tr"></span>
-    <span class="pv-figure-corner" data-c="br"></span>
+  <div class="pv-figure-frame" data-bare={node.bare ? '' : undefined}>
+    {
+      !node.bare && (
+        <>
+          <span class="pv-figure-corner" data-c="tl" />
+          <span class="pv-figure-corner" data-c="tr" />
+          <span class="pv-figure-corner" data-c="br" />
+        </>
+      )
+    }
     <div class="pv-figure-inner" style={`aspect-ratio:${ratio};`}>
       {
         image && src ? (
-          <img
-            src={src}
-            srcset={srcSetFor(image, 1200)}
-            sizes="(min-width: 960px) 960px, 100vw"
-            alt={image.alt}
-            loading="lazy"
-            decoding="async"
-          />
+          <button
+            type="button"
+            class="pv-figure-trigger"
+            data-lightbox-trigger
+            aria-label={`View larger: ${image.alt}`}
+          >
+            <img
+              src={src}
+              srcset={srcSetFor(image, 1200)}
+              sizes="(min-width: 960px) 960px, 100vw"
+              alt={image.alt}
+              loading="lazy"
+              decoding="async"
+            />
+          </button>
         ) : (
           <span class="pv-figure-placeholder">{node.label}</span>
         )
@@ -47,4 +63,20 @@ const ratio = image?.asset.aspectRatio ?? node.aspectRatio ?? 1.6;
     </div>
   </div>
   <figcaption class="pv-figure-caption">{node.caption}</figcaption>
+
+  {
+    image && fullSrc && (
+      <dialog class="pv-figure-lightbox" data-lightbox-dialog>
+        <button
+          type="button"
+          class="pv-figure-lightbox-close"
+          data-lightbox-close
+          aria-label="Close"
+        >
+          ✕
+        </button>
+        <img src={fullSrc} srcset={srcSetFor(image, 2000)} alt={image.alt} />
+      </dialog>
+    )
+  }
 </figure>

@@ -1,5 +1,5 @@
 import { BlockElementIcon, ImageIcon, InfoOutlineIcon } from '@sanity/icons';
-import { defineField, defineType } from 'sanity';
+import { defineArrayMember, defineField, defineType } from 'sanity';
 
 /**
  * The three non-prose structures a case study uses. They exist as their own
@@ -75,9 +75,73 @@ export const caseStudyFigure = defineType({
       description: 'What the figure is arguing. Reads as a sentence, not a title.',
       validation: (rule) => rule.required(),
     }),
+    defineField({
+      name: 'bare',
+      title: 'Bare (no frame)',
+      type: 'boolean',
+      description:
+        'For a diagram that already reads as artwork on the page — e.g. color swatches, not a UI mockup. Skips the screenshot-style corner brackets, background, and border.',
+      initialValue: false,
+    }),
   ],
   preview: {
     select: { title: 'label', subtitle: 'caption', media: 'image' },
+  },
+});
+
+export const caseStudyFigurePair = defineType({
+  name: 'caseStudyFigurePair',
+  title: 'Figure pair',
+  type: 'object',
+  icon: ImageIcon,
+  description: 'Two related figures shown side by side, smaller than a full-width figure.',
+  fields: [
+    defineField({
+      name: 'label',
+      type: 'string',
+      description: 'e.g. "FIG. 4 — THE INSIGHTS TAB". Shown once, above both images.',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'first',
+      title: 'First (left)',
+      type: 'richImage',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'second',
+      title: 'Second (right)',
+      type: 'richImage',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'firstWidth',
+      title: 'First column weight',
+      type: 'number',
+      description:
+        'Relative grid width (fr) of the first image against the second. Equal by default.',
+      initialValue: 1,
+      validation: (rule) => rule.positive(),
+    }),
+    defineField({
+      name: 'secondWidth',
+      title: 'Second column weight',
+      type: 'number',
+      description:
+        'Relative grid width (fr) of the second image against the first. Equal by default.',
+      initialValue: 1,
+      validation: (rule) => rule.positive(),
+    }),
+    defineField({
+      name: 'caption',
+      type: 'text',
+      rows: 3,
+      description: 'What the pair is arguing, shared beneath both images. Reads as a sentence.',
+      validation: (rule) => rule.required(),
+    }),
+  ],
+  preview: {
+    select: { title: 'label', subtitle: 'caption', media: 'first' },
   },
 });
 
@@ -106,6 +170,24 @@ export const caseStudyNote = defineType({
       type: 'text',
       rows: 4,
       validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'links',
+      title: 'Links',
+      type: 'array',
+      description:
+        'Optional. Shown as a row of links under the note text — e.g. a live deploy, a Storybook.',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'link',
+          fields: [
+            defineField({ name: 'label', type: 'string', validation: (rule) => rule.required() }),
+            defineField({ name: 'url', type: 'url', validation: (rule) => rule.required() }),
+          ],
+          preview: { select: { title: 'label', subtitle: 'url' } },
+        }),
+      ],
     }),
   ],
   preview: {

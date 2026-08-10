@@ -1,6 +1,7 @@
 ---
 import { PortableText } from 'astro-portabletext';
 import Figure from '~/components/caseStudy/Figure.astro';
+import FigurePair from '~/components/caseStudy/FigurePair.astro';
 import Note from '~/components/caseStudy/Note.astro';
 import Problem from '~/components/caseStudy/Problem.astro';
 import PortableImage from '~/components/PortableImage.astro';
@@ -25,6 +26,7 @@ const { value } = Astro.props;
       type: {
         caseStudyProblem: Problem,
         caseStudyFigure: Figure,
+        caseStudyFigurePair: FigurePair,
         caseStudyNote: Note,
         image: PortableImage,
       },

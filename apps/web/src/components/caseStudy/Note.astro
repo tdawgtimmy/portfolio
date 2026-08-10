@@ -5,12 +5,25 @@ import { z } from 'astro/zod';
 const schema = z.object({
   kind: z.enum(['build', 'design']),
   text: z.string(),
+  links: z.array(z.object({ label: z.string(), url: z.string() })).nullish(),
 });
 
 const node = schema.parse(Astro.props.node);
+const links = node.links ?? [];
 ---
 
 <aside class="pv-note">
   <div class="pv-note-kind">{node.kind === 'design' ? 'Design note' : 'Build note'}</div>
   <p class="pv-note-text">{node.text}</p>
+  {
+    links.length > 0 && (
+      <div class="pv-note-links">
+        {links.map((link) => (
+          <a class="pv-note-link" href={link.url} target="_blank" rel="noopener">
+            {link.label} ↗
+          </a>
+        ))}
+      </div>
+    )
+  }
 </aside>

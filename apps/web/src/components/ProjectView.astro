@@ -11,9 +11,14 @@ import '~/styles/project-view.css';
  * Rendered server-side on /work/<slug>/. The gallery opens a project by
  * fetching that page and lifting this element out of it, so everything here
  * must be real HTML that stands on its own — no styling in a scoped <style>
- * (see project-view.css), and no control that only works once JS has run.
- * The gallery adds its own "tell me more" affordance after injecting; here
- * the case study is simply present and readable.
+ * (see project-view.css), and no control that only works once JS has run:
+ * without JS, the case study is simply present, open, and readable.
+ *
+ * With JS, both this page and the gallery mount the same "tell me more"
+ * collapse (`~/scripts/caseToggle`) — the gallery does it after lifting this
+ * markup into its own view (`gallery.ts`); the inline script below does it
+ * here, for a direct/refreshed load of this page, which never runs the
+ * gallery's script at all.
  */
 interface Props {
   project: Project;
@@ -55,27 +60,49 @@ const leadingWords = words.length > 0 ? `${words.join(' ')} ` : '';
         </div>
       </div>
       <div>
-        <FramedImage
-          image={project.cover}
-          accentColor={project.accentColor}
-          figLabel="FIG.01 — default state"
-          fallbackRatio={4 / 3}
-        />
+        {
+          !project.heroBlank && (
+            <FramedImage
+              image={project.cover}
+              link={project.heroLink}
+              accentColor={project.accentColor}
+              fallbackRatio={4 / 3}
+            />
+          )
+        }
       </div>
     </div>
-    <div class="pv-scroll-hint">scroll</div>
+    <div class="pv-scroll-hint">scroll ↓</div>
   </section>
 
   <AtAGlance glance={project.atAGlance} />
 
   {
     /* The seam and case study sit inside a collapse wrapper that defaults to
-      open, so this page reads straight through and works with no JS. The
-      gallery flips `data-collapsed` and mounts its "tell me more" control
-      into the slot below, restoring the designed reveal on that surface
-      only. */
+      open, so this page reads straight through and works with no JS. With
+      JS, the script below (or the gallery's own, when this markup is lifted
+      there instead) flips `data-collapsed` and mounts a "tell me more"
+      control into the slot. */
   }
-  <div class="pv-fold-actions" data-fold-actions></div>
+  <div class="pv-fold-row">
+    <div class="pv-fold-actions" data-fold-actions></div>
+    {
+      project.links.length > 0 && (
+        <div class="pv-fold-links">
+          {project.links.map((link) => (
+            <a
+              class="pv-case-toggle"
+              href={link.url}
+              target={link.newTab ? '_blank' : undefined}
+              rel={link.newTab ? 'noopener' : undefined}
+            >
+              {link.label} {link.external ? '↗' : '→'}
+            </a>
+          ))}
+        </div>
+      )
+    }
+  </div>
 
   <div class="pv-collapse" data-case-collapse>
     <div>
@@ -103,3 +130,15 @@ const leadingWords = words.length > 0 ? `${words.join(' ')} ` : '';
     </div>
   </div>
 </article>
+
+<script>
+  // Only reachable on a direct/refreshed load of this page — the gallery
+  // fetches and extracts just the `[data-project-view]` node via
+  // `DOMParser`, which never includes this hoisted script, so it can't
+  // double-mount the toggle when the gallery lifts this markup into its own
+  // view (`gallery.ts` mounts it there instead, scrolling its own `viewEl`).
+  import { mountCaseToggle } from '~/scripts/caseToggle';
+
+  const view = document.querySelector<HTMLElement>('[data-project-view]');
+  if (view) mountCaseToggle(view, view.dataset.accent ?? '', null);
+</script>

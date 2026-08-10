@@ -26,6 +26,8 @@
  * reads from a `--chrome-*` custom property keyed off `data-chrome` on the
  * root element — the gallery script only ever has to change that attribute.
  */
+import { site } from '~/config';
+
 interface Props {
   chrome?: 'dark' | 'light';
   topRight: string;
@@ -39,6 +41,7 @@ const links = [
   { key: 'work', href: '/', label: 'work' },
   { key: 'about', href: '/about/', label: 'about' },
   { key: 'contact', href: '/contact/', label: 'contact' },
+  { key: 'resume', href: site.resumeUrl, label: 'resume ↓', download: true },
 ] as const;
 ---
 
@@ -74,6 +77,7 @@ const links = [
       links.map((link) => (
         <a
           href={link.href}
+          download={'download' in link && link.download ? true : undefined}
           class:list={['pv-nav-link', { 'pv-nav-link-current': link.key === current }]}
         >
           {link.label}

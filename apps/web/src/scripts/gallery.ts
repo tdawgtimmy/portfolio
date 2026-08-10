@@ -1,6 +1,7 @@
 import { watchCaseChrome } from '~/lib/caseChrome';
 import { ForceGraph, type ForceLink, type ForceNode } from '~/lib/forceGraph';
 import type { GalleryProject, GalleryScreensNode } from '~/lib/gallery-types';
+import { mountCaseToggle } from '~/scripts/caseToggle';
 
 const CIRCLE_MS = 620;
 const TRANSITION =
@@ -38,28 +39,6 @@ function fetchView(
 
   cache.set(href, pending);
   return pending;
-}
-
-function easeInOutQuad(t: number): number {
-  return t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
-}
-
-/**
- * A deliberately slow, self-driven scroll — native `scrollIntoView({behavior:
- * 'smooth'})` picks its own (short) duration, which read as an abrupt jump
- * for a move this size. Tweening scrollTop directly gives control over pace.
- */
-function animateScroll(container: HTMLElement, target: number, duration: number): void {
-  const start = container.scrollTop;
-  const change = target - start;
-  if (change === 0) return;
-  const startTime = performance.now();
-  function tick(now: number) {
-    const t = Math.min(1, (now - startTime) / duration);
-    container.scrollTop = start + change * easeInOutQuad(t);
-    if (t < 1) requestAnimationFrame(tick);
-  }
-  requestAnimationFrame(tick);
 }
 
 const projectViewCache = new Map<string, Promise<Element | null>>();
@@ -683,53 +662,15 @@ export function initGallery(
 
   // --- Project nodes: circle → dark hero → case study ----------------------
 
-  /**
-   * Restores the designed reveal on this surface: the case study starts
-   * collapsed behind a "tell me more" control, which the standalone page
-   * has no need for.
-   */
-  function mountCaseToggle(view: Element, accent: string) {
-    const collapse = view.querySelector<HTMLElement>('[data-case-collapse]');
-    const slot = view.querySelector<HTMLElement>('[data-fold-actions]');
-    if (!collapse || !slot) return;
-
-    collapse.dataset.collapsed = 'true';
-    // `view` is cached and reused across repeat opens of the same project
-    // (see fetchView) — without this, every reopen appended another button
-    // into the same slot instead of replacing the last one.
-    slot.replaceChildren();
-
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'pv-case-toggle';
-    button.textContent = 'tell me more →';
-    button.style.setProperty('--pv-accent', accent);
-    button.setAttribute('aria-expanded', 'false');
-    slot.appendChild(button);
-
-    button.addEventListener('click', () => {
-      const opening = collapse.dataset.collapsed === 'true';
-      collapse.dataset.collapsed = String(!opening);
-      button.setAttribute('aria-expanded', String(opening));
-      button.textContent = opening ? 'show less ←' : 'tell me more →';
-      if (opening) {
-        // Collapsing/expanding only changes `collapse`'s own height (the
-        // grid row goes 0fr → 1fr) — it never moves collapse's *top* offset
-        // in the flow, since nothing above it changes size. So the scroll
-        // target is known immediately; no need to wait for that transition
-        // to finish before measuring it, which just reads as a stall.
-        const target = viewEl.scrollTop + collapse.getBoundingClientRect().top;
-        if (reduceMotion) viewEl.scrollTop = target;
-        else animateScroll(viewEl, target, 900);
-      }
-    });
-  }
-
   function showProjectView(project: GalleryProject, view: Element) {
     viewEl.style.background = '';
     viewEl.replaceChildren();
     viewEl.appendChild(view);
-    mountCaseToggle(view, project.accent);
+    // Restores the designed reveal on this surface: the case study starts
+    // collapsed behind a "tell me more" control. The standalone page mounts
+    // the same control itself (see ProjectView.astro) for the same reveal
+    // when loaded directly rather than through this gallery.
+    mountCaseToggle(view, project.accent, viewEl);
 
     viewEl.style.display = 'block';
     viewEl.scrollTop = 0;

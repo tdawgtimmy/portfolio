@@ -132,6 +132,94 @@
   color: var(--pv-accent-lift);
 }
 
+/* ------------------------------------------------------- framed image -- */
+
+/* Used by FramedImage.astro, in the hero and the case-study grid. Lives here
+   rather than in a component <style is:global> for the same reason as the
+   rest of this file: the gallery lifts the hero markup onto a page that
+   never renders FramedImage server-side, and a component-scoped style only
+   ships with pages that do — leaving the corner brackets unstyled (and
+   therefore invisible) the first time a project opens through the gallery. */
+.pv-framed-image {
+  margin: 0;
+}
+.pv-frame-box {
+  position: relative;
+  padding: 12px;
+}
+.pv-shot-corner {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: var(--pv-accent);
+  border-style: solid;
+  border-width: 0;
+}
+.pv-shot-corner-tl {
+  top: 0;
+  left: 0;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+.pv-shot-corner-tr {
+  top: 0;
+  right: 0;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+.pv-shot-corner-br {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+.pv-frame-inner {
+  background: var(--color-pv-cs-surface);
+  border: 1px solid var(--color-pv-cs-border);
+  aspect-ratio: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  height: 100%;
+}
+.pv-framed-image[data-on-dark] .pv-frame-inner {
+  background: #1b212c;
+  border-color: #2a313d;
+}
+.pv-frame-placeholder {
+  font-family: var(--font-label);
+  font-size: 11px;
+  color: var(--color-pv-muted-on-light);
+  text-align: center;
+  letter-spacing: 0.05em;
+}
+.pv-framed-image[data-on-dark] .pv-frame-placeholder {
+  color: var(--color-pv-muted-on-dark);
+}
+.pv-frame-inner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+  border: none;
+}
+.pv-frame-link {
+  font-family: var(--font-label);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  color: var(--pv-accent-lift);
+  text-align: center;
+  padding: 1rem;
+}
+.pv-framed-image[data-on-dark] .pv-frame-link {
+  color: var(--pv-accent-lift);
+}
+.pv-frame-link:hover {
+  text-decoration: underline;
+}
+
 /* -------------------------------------------------- at a glance (fold) -- */
 
 /* A distinct, slightly lighter dark from the hero — not the same value
@@ -504,10 +592,63 @@ a.pv-outcome:hover::after {
   justify-content: center;
   overflow: hidden;
 }
+.pv-figure-frame[data-bare] {
+  padding: 0;
+}
+.pv-figure-frame[data-bare] .pv-figure-inner {
+  background: none;
+  border: none;
+}
 .pv-figure-inner img {
   display: block;
   width: 100%;
   height: auto;
+}
+.pv-figure-trigger {
+  all: unset;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: zoom-in;
+}
+.pv-figure-lightbox {
+  border: none;
+  padding: 0;
+  inset: 0;
+  margin: auto;
+  width: 92vw;
+  height: 92vh;
+  background: transparent;
+}
+.pv-figure-lightbox[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pv-figure-lightbox::backdrop {
+  background: rgba(10, 10, 10, 0.85);
+}
+.pv-figure-lightbox img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.pv-figure-lightbox-close {
+  all: unset;
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #fff;
+  font-size: 14px;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 50%;
 }
 .pv-figure-placeholder {
   font-family: var(--font-label);
@@ -522,6 +663,20 @@ a.pv-outcome:hover::after {
   line-height: 1.6;
   color: var(--color-pv-muted-on-light);
   margin: 12px 0 0;
+}
+
+.pv-figure-pair {
+  margin: 2.5rem auto 0;
+  max-width: 640px;
+}
+.pv-figure-pair-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.pv-figure-pair .pv-figure-frame {
+  position: relative;
+  padding: 12px;
 }
 
 .pv-note {
@@ -544,14 +699,53 @@ a.pv-outcome:hover::after {
   color: var(--color-pv-muted-on-light);
   margin: 0;
 }
+.pv-note-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin-top: 12px;
+}
+.pv-note-link {
+  font-family: var(--font-label);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  color: var(--color-pv-sig-gold-ink);
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 1px;
+}
+.pv-note-link:hover {
+  opacity: 0.75;
+}
 
 /* ------------------------------------------------------ case-study toggle -- */
 
-/* The slot the gallery mounts its "tell me more" control into. Empty, and
-   therefore invisible, on the standalone page. */
-.pv-fold-actions:not(:empty) {
+/* Holds any static CTA links (project.links) plus the slot a "tell me more"
+   control gets mounted into (by the standalone page's own script, or by the
+   gallery's when this markup is lifted there instead — see
+   ProjectView.astro). `.pv-fold-actions` is always present as an element,
+   even empty, so `.pv-fold-row` itself is never :empty — checking `:has()`
+   for actual content (a real link, or a non-empty actions slot) is what
+   makes the band correctly disappear with JS off and no links. */
+.pv-fold-row:has(.pv-fold-links, .pv-fold-actions:not(:empty)) {
   background: var(--color-pv-fold-bg);
   padding: 0 8vw 6vh;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+.pv-fold-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+/* Both the static links and the JS-mounted "tell me more" button sit in the
+   same flex row — a single shared margin keeps them vertically aligned.
+   Mismatched per-slot margins (one 0, one inherited 3rem) used to shift
+   `align-items: center`'s centering, since it centers the margin box. */
+.pv-fold-row .pv-case-toggle {
+  margin-top: 0;
 }
 
 /* Lifted by default because the gallery mounts this on the dark fold; inked
@@ -572,11 +766,6 @@ a.pv-outcome:hover::after {
 }
 .pv-case .pv-case-toggle {
   color: var(--pv-accent-ink);
-}
-/* Right below "why it mattered," not the wide gap the same control needs
-   when it closes out the case-study prose further down the page. */
-.pv-fold-actions .pv-case-toggle {
-  margin-top: 0.5rem;
 }
 .pv-case-toggle:hover {
   background: color-mix(in srgb, var(--pv-accent) 12%, transparent);
@@ -616,6 +805,9 @@ a.pv-outcome:hover::after {
   .pv-case {
     padding-left: 6vw;
     padding-right: 6vw;
+  }
+  .pv-figure-pair-grid {
+    grid-template-columns: 1fr;
   }
 }
 

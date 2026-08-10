@@ -54,12 +54,21 @@ export const PROJECTS_QUERY = groq`
     "order": coalesce(order, 0),
     publishedAt,
     cover{${IMAGE_FRAGMENT}},
+    "heroBlank": coalesce(heroBlank, false),
+    heroLink,
+    "links": coalesce(links[]{
+      label,
+      url,
+      "external": coalesce(external, true),
+      "newTab": coalesce(newTab, true)
+    }, []),
     "screenshots": coalesce(screenshots[]{${IMAGE_FRAGMENT}}, []),
     // Figures carry an image that needs the same asset projection as any
     // other, so the body array is mapped rather than passed through whole.
     "body": coalesce(body[]{
       ...,
       _type == "caseStudyFigure" => { image{${IMAGE_FRAGMENT}} },
+      _type == "caseStudyFigurePair" => { first{${IMAGE_FRAGMENT}}, second{${IMAGE_FRAGMENT}} },
       _type == "image" => { ${IMAGE_FRAGMENT} }
     }, [])
   }

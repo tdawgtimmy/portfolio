@@ -17,6 +17,7 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
             <li>
               <a
                 href={item.href}
+                download={'download' in item && item.download ? true : undefined}
                 aria-current={isActive(item.href) ? 'page' : undefined}
                 class:list={[
                   'transition-colors hover:text-accent',

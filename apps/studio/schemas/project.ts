@@ -142,6 +142,7 @@ export const project = defineType({
         }),
         defineArrayMember({ type: 'caseStudyProblem' }),
         defineArrayMember({ type: 'caseStudyFigure' }),
+        defineArrayMember({ type: 'caseStudyFigurePair' }),
         defineArrayMember({ type: 'caseStudyNote' }),
         defineArrayMember({ type: 'richImage', name: 'image' }),
       ],
@@ -151,6 +152,28 @@ export const project = defineType({
       title: 'Cover image',
       type: 'richImage',
       group: 'media',
+    }),
+    defineField({
+      name: 'heroBlank',
+      title: 'Hero is intentionally blank',
+      type: 'boolean',
+      group: 'media',
+      initialValue: false,
+      description:
+        'For work with no screenshot to show at all. Skips the frame and the "product screenshot" placeholder entirely, rather than treating the missing image as not-done-yet.',
+    }),
+    defineField({
+      name: 'heroLink',
+      title: 'Hero link (replaces cover image)',
+      type: 'object',
+      group: 'media',
+      description:
+        'When set, the hero frame shows this link instead of the cover image — e.g. "See on iF Design Site ->" for work that lives on someone else\'s site.',
+      fields: [
+        defineField({ name: 'label', type: 'string', validation: (rule) => rule.required() }),
+        defineField({ name: 'url', type: 'url', validation: (rule) => rule.required() }),
+      ],
+      preview: { select: { title: 'label', subtitle: 'url' } },
     }),
     defineField({
       name: 'screenshots',
@@ -177,6 +200,40 @@ export const project = defineType({
       title: 'Source URL',
       type: 'url',
       group: 'meta',
+    }),
+    defineField({
+      name: 'links',
+      title: 'Links',
+      type: 'array',
+      group: 'meta',
+      description:
+        'Extra CTA buttons shown next to "tell me more" — e.g. a live demo, a Storybook, or a link to product screens. Internal paths (e.g. "/work/screens/...") are fine alongside external URLs.',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'link',
+          fields: [
+            defineField({ name: 'label', type: 'string', validation: (rule) => rule.required() }),
+            defineField({ name: 'url', type: 'string', validation: (rule) => rule.required() }),
+            defineField({
+              name: 'external',
+              title: 'Show external-link icon',
+              type: 'boolean',
+              initialValue: true,
+              description:
+                'Controls the arrow icon only (↗ vs →) — on for a link that leaves this site or points elsewhere, even if it also opens in the same tab.',
+            }),
+            defineField({
+              name: 'newTab',
+              title: 'Open in a new tab',
+              type: 'boolean',
+              initialValue: true,
+              description: 'Off for an internal site path that should navigate within the site.',
+            }),
+          ],
+          preview: { select: { title: 'label', subtitle: 'url' } },
+        }),
+      ],
     }),
     defineField({
       name: 'featured',
