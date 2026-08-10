@@ -33,12 +33,34 @@ const { projects, screens } = Astro.props;
 ---
 
 <div class="pv-gallery-root" data-pv-root>
+  <!-- Runs synchronously, before the browser ever paints `.pv-nodes` below:
+       marks that JS is present so its plain-flex no-JS fallback can stay
+       hidden until the graph script has real positions for it, instead of
+       flashing on screen for the fraction of a second module scripts take
+       to load and run. Deliberately not `type="module"` (those are always
+       deferred) and not the component's own hydration script — this one
+       thing needs to block parsing right here. -->
+  <script is:inline>
+    (function () {
+      var root = document.querySelector('[data-pv-root]');
+      if (!root) return;
+      root.classList.add('pv-js');
+      // Safety net: if the graph script never lands a real layout (module
+      // fetch failure, a thrown error, a slow connection), don't leave the
+      // nodes hidden forever — fall back to the plain flex layout instead.
+      setTimeout(function () {
+        var nodes = document.querySelector('[data-pv-nodes]');
+        if (nodes && !nodes.hasAttribute('data-laid-out')) root.classList.remove('pv-js');
+      }, 4000);
+    })();
+  </script>
   <PageFrame chrome="light" topRight="selected work" current="work" />
 
   <div class="pv-gallery" data-pv-gallery>
     <h1 class="pv-gallery-heading">Selected work</h1>
     <p class="pv-gallery-sub">
       Case studies and selected screens connected by the screens they share. Click one to view more.
+      Drag one for fun.
     </p>
     <svg class="pv-gallery-svg" data-pv-svg aria-hidden="true"></svg>
     <div class="pv-nodes" data-pv-nodes>
@@ -177,7 +199,14 @@ const { projects, screens } = Astro.props;
     display: block;
     padding: 0;
     opacity: 0;
-    transition: opacity 0.3s ease;
+  }
+  /* Set by the inline script above the instant JS is known to be present —
+     hides the no-JS fallback before the graph script has even loaded, let
+     alone positioned anything, so there's nothing to flash on screen while
+     that's in flight. Once `data-laid-out` lands, the graph script fades
+     the nodes back in itself. */
+  .pv-gallery-root.pv-js .pv-nodes:not([data-laid-out]) {
+    opacity: 0;
   }
 
   .pv-node {

@@ -252,6 +252,18 @@ a.pv-outcome:focus-visible {
   outline: 2px solid var(--color-pv-sig-blue);
   outline-offset: 2px;
 }
+/* Signals the chip leaves the page — otherwise a link is indistinguishable
+   from the plain-text outcome chips next to it. */
+a.pv-outcome::after {
+  content: '↗';
+  color: var(--color-pv-ink-on-dark);
+  opacity: 0.5;
+  font-size: 11px;
+}
+a.pv-outcome:hover::after {
+  opacity: 1;
+  color: var(--pv-accent);
+}
 .pv-outcome::before {
   content: '✓';
   color: var(--pv-accent-lift);

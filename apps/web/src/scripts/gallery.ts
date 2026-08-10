@@ -315,13 +315,29 @@ export function initGallery(
     });
   }
 
-  // Switches the nodes from their no-JS flow layout to graph coordinates.
+  // Switches the nodes from their no-JS flow layout to graph coordinates,
+  // and fades the whole graph in — the skill dots/lines are drawn straight
+  // into `svg` with no transition of their own, so without this they'd pop
+  // in fully-formed a frame before `.pv-nodes` finishes fading.
   // Set only now that `paint()` has given every node a real position.
   paint();
   nodesLayer.dataset.laidOut = '';
-  requestAnimationFrame(() => {
+  // A CSS transition triggered by a same-tick "set 0, then set 1" style
+  // change (even with a forced reflow or a rAF gap in between) isn't
+  // reliably picked up this early in the page lifecycle — the browser is
+  // free to coalesce both writes before ever compositing the opacity:0
+  // frame, which skips the transition and jumps straight to 1. The Web
+  // Animations API doesn't have that ambiguity: the keyframes are explicit,
+  // so it always actually animates.
+  if (reduceMotion) {
     nodesLayer.style.opacity = '1';
-  });
+    svg.style.opacity = '1';
+  } else {
+    const fadeIn: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
+    const timing: KeyframeAnimationOptions = { duration: 800, easing: 'ease', fill: 'forwards' };
+    nodesLayer.animate(fadeIn, timing);
+    svg.animate(fadeIn, timing);
+  }
 
   let rafId = 0;
   function step() {

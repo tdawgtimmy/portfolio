@@ -8,23 +8,6 @@ import { z } from 'astro/zod';
  * readable error, rather than rendering `undefined` into a page.
  */
 
-export const sanityImageSchema = z.object({
-  _type: z.literal('image').optional(),
-  asset: z.object({
-    _ref: z.string().optional(),
-    _id: z.string().optional(),
-    url: z.string().url().optional(),
-    /** Low-quality image placeholder, base64 — used for blur-up. */
-    lqip: z.string().optional(),
-    dominantColor: z.string().optional(),
-    aspectRatio: z.number().optional(),
-  }),
-  alt: z.string().min(1, 'Every image needs alt text.'),
-  caption: z.string().optional(),
-});
-
-export type SanityImage = z.infer<typeof sanityImageSchema>;
-
 /**
  * An optional GROQ projection field comes back as `null` (not omitted) when
  * unset on the document, but Zod's `.optional()` only accepts `undefined`.
@@ -42,6 +25,23 @@ export type SanityImage = z.infer<typeof sanityImageSchema>;
 function nullish<T extends z.ZodTypeAny>(schema: T) {
   return z.preprocess((v) => (v === null ? undefined : v), schema.optional());
 }
+
+export const sanityImageSchema = z.object({
+  _type: z.literal('image').optional(),
+  asset: z.object({
+    _ref: z.string().optional(),
+    _id: z.string().optional(),
+    url: z.string().url().optional(),
+    /** Low-quality image placeholder, base64 — used for blur-up. */
+    lqip: nullish(z.string()),
+    dominantColor: nullish(z.string()),
+    aspectRatio: nullish(z.number()),
+  }),
+  alt: z.string().min(1, 'Every image needs alt text.'),
+  caption: nullish(z.string()),
+});
+
+export type SanityImage = z.infer<typeof sanityImageSchema>;
 
 export const outcomeSchema = z.object({
   label: z.string(),
