@@ -14,6 +14,11 @@ export interface ForceNode {
   y: number;
   vx: number;
   vy: number;
+  /** Set while a node is being dragged: pins it to this position every tick
+   * (still fully participating in charge/collision, so everything else
+   * keeps reacting to it) instead of letting the simulation move it. */
+  fx?: number;
+  fy?: number;
 }
 
 export interface ForceLink {
@@ -55,15 +60,18 @@ export class ForceGraph {
     this.centerY = options.height * (options.centerY ?? 0.5);
     this.chargeStrength =
       options.chargeStrength ??
-      ((n) => (n.kind === 'project' ? -1050 : n.kind === 'screens' ? -220 : -160));
+      ((n) => (n.kind === 'project' ? -1300 : n.kind === 'screens' ? -420 : -340));
     this.linkDistance =
       options.linkDistance ??
       ((a, b) =>
-        a.kind === 'screens' || b.kind === 'screens'
-          ? 130
-          : a.kind === 'project' || b.kind === 'project'
-            ? 190
-            : 110);
+        (a.kind === 'project' && b.kind === 'screens') ||
+        (a.kind === 'screens' && b.kind === 'project')
+          ? 220
+          : a.kind === 'screens' || b.kind === 'screens'
+            ? 170
+            : a.kind === 'project' || b.kind === 'project'
+              ? 230
+              : 150);
     this.linkStrength = options.linkStrength ?? 0.22;
     this.alphaDecay = options.alphaDecay ?? 0.03;
     this.velocityDecay = options.velocityDecay ?? 0.6;
@@ -155,8 +163,18 @@ export class ForceGraph {
       }
     }
 
-    // Integrate velocity, apply damping, keep within bounds loosely.
+    // Integrate velocity, apply damping, keep within bounds loosely. A
+    // dragged node snaps to its pinned position instead: it already pushed
+    // everything else around above, but its own placement is the pointer's
+    // to decide, not the integrator's.
     for (const node of this.nodes) {
+      if (node.fx !== undefined && node.fy !== undefined) {
+        node.x = node.fx;
+        node.y = node.fy;
+        node.vx = 0;
+        node.vy = 0;
+        continue;
+      }
       node.vx *= this.velocityDecay;
       node.vy *= this.velocityDecay;
       node.x += node.vx;

@@ -49,7 +49,6 @@ const { projects, screens } = Astro.props;
               <span class="pv-node-dot-inner" style={`background:${p.accent};`} />
             </span>
             <span class="pv-node-name">{p.name}</span>
-            <span class="pv-node-tagline">{p.tagline}</span>
           </a>
         ))
       }
@@ -152,6 +151,12 @@ const { projects, screens } = Astro.props;
     z-index: 1;
   }
 
+  /* The skill dots/lines/labels are all created at runtime (see gallery.ts)
+     rather than in this template, so they never get the `data-astro-cid-*`
+     attribute Astro uses to scope this component's styles — a rule here
+     would silently fail to match them. Their cursor, transition, and
+     highlight-fade styling is set inline in the script instead. */
+
   /* Without the graph script there are no computed coordinates, so the
      default is a plain centred row of links — a usable index. The script
      sets `data-laid-out` once it has positions, which switches the nodes to
@@ -179,10 +184,15 @@ const { projects, screens } = Astro.props;
     display: flex;
     flex-direction: column;
     align-items: center;
-    cursor: pointer;
+    cursor: grab;
     user-select: none;
+    -webkit-user-drag: none;
+    touch-action: none;
     text-decoration: none;
     border-radius: 8px;
+  }
+  .pv-node[data-dragging] {
+    cursor: grabbing;
   }
   .pv-nodes[data-laid-out] .pv-node {
     position: absolute;
@@ -220,16 +230,12 @@ const { projects, screens } = Astro.props;
     font-weight: 600;
     font-size: 13px;
     margin-top: 10px;
+    padding: 2px 8px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.82);
     white-space: nowrap;
     color: var(--color-pv-ink-on-light);
-  }
-  .pv-node-tagline {
-    font-family: var(--font-label);
-    font-size: 9px;
-    color: var(--color-pv-muted-on-light);
-    letter-spacing: 0.04em;
-    margin-top: 3px;
-    white-space: nowrap;
+    transition: opacity 0.25s ease;
   }
 
   .pv-screens-node {
@@ -237,7 +243,13 @@ const { projects, screens } = Astro.props;
     flex-direction: column;
     align-items: center;
     text-decoration: none;
-    cursor: pointer;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-drag: none;
+    touch-action: none;
+  }
+  .pv-screens-node[data-dragging] {
+    cursor: grabbing;
   }
   .pv-nodes[data-laid-out] .pv-screens-node {
     position: absolute;
@@ -266,8 +278,24 @@ const { projects, screens } = Astro.props;
     font-size: 12px;
     letter-spacing: 0.04em;
     margin-top: 10px;
+    padding: 2px 8px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.82);
     white-space: nowrap;
     color: var(--color-pv-muted-on-light);
+    transition: opacity 0.25s ease;
+  }
+
+  /* Hover/focus on a project or screens node fades every other node, line,
+     and label so just it and its connected skills stay legible. Applied by
+     the graph script, which is the only thing that knows the connections. */
+  .pv-node.pv-dim,
+  .pv-screens-node.pv-dim {
+    opacity: 0.16;
+  }
+  .pv-node,
+  .pv-screens-node {
+    transition: opacity 0.25s ease;
   }
 
   .pv-circle {
@@ -289,13 +317,6 @@ const { projects, screens } = Astro.props;
     background: var(--color-pv-hero-bg);
     transition: opacity 0.35s ease;
     overflow-y: auto;
-    /* proximity, matching the standalone page (see project-view.css for why
-       — verified against real Chromium: `mandatory` traps a scroll gesture
-       crossing from the fold into the case study, snapping it back to the
-       fold). This container never inherits global.css's `scroll-behavior:
-       smooth`, since that's scoped to the html root and this is its own
-       scroll container, so no override is needed here. */
-    scroll-snap-type: y proximity;
   }
 
   .pv-legend {

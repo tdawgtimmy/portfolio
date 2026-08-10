@@ -20,7 +20,6 @@ const projects: GalleryProject[] = entries.map(({ data }) => ({
   name: data.title,
   accent: data.accentColor,
   skills: data.skills,
-  tagline: data.skills.slice(0, 2).join(' · '),
 }));
 
 // A screens set satellites off a project node only when its id happens to
@@ -31,6 +30,7 @@ const screens: GalleryScreensNode[] = selectScreensProjects.map((sp) => ({
   id: sp.id,
   href: `/work/screens/${sp.id}/`,
   name: sp.name,
+  skills: sp.skills,
   anchorId: projectIds.has(sp.id) ? sp.id : undefined,
 }));
 ---

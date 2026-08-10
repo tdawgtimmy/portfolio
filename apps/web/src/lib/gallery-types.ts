@@ -10,7 +10,6 @@ export interface GalleryProject {
   name: string;
   accent: string;
   skills: string[];
-  tagline: string;
 }
 
 /**
@@ -24,5 +23,6 @@ export interface GalleryScreensNode {
   id: string;
   href: string;
   name: string;
+  skills: string[];
   anchorId?: string;
 }

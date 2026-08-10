@@ -17,30 +17,6 @@
  *     per project.
  */
 
-/* The gallery's injected view scrolls inside `.pv-project-view`, which sets
-   its own `scroll-snap-type` (see Gallery.astro). The standalone
-   /work/<slug>/ page has no such wrapper — it scrolls at the document level
-   — so it needs the same snap type set here, scoped to pages that actually
-   render a project view.
-
-   `proximity`, not `mandatory` — verified against real Chromium, not just
-   read off the original mockup: `mandatory` traps a scroll gesture that
-   starts at the fold and tries to cross into the case study, snapping it
-   straight back to the fold instead of landing on `.pv-case`'s snap point
-   below. `proximity` still glides to a snap point when a gesture ends near
-   one, without that trap.
-
-   `scroll-behavior: auto` overrides global.css's `scroll-behavior: smooth`
-   on the html root. Combining CSS scroll-snap with smooth scroll-behavior is
-   a known cross-browser landmine — the two easing curves fight, which reads
-   as exactly the stutter this was rebuilt to get rid of. The snap points
-   already provide their own glide; nothing here needs the global smooth
-   behavior on top. */
-:root:has(.pv-view) {
-  scroll-snap-type: y proximity;
-  scroll-behavior: auto;
-}
-
 .pv-view {
   --pv-accent: var(--color-pv-sig-blue);
 
@@ -62,7 +38,6 @@
 
 .pv-hero {
   min-height: 100vh;
-  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -160,19 +135,11 @@
 /* -------------------------------------------------- at a glance (fold) -- */
 
 /* A distinct, slightly lighter dark from the hero — not the same value
-   reused. The light surface arrives later, at the seam.
-
-   A snap point again, now that the fold is held to ~one screen: it used to
-   grow with the At a Glance content (sometimes several screens tall), and a
-   `proximity` snap point that size re-trapped scroll on the way to the case
-   study below it. Pinning the fold to `min-height: 100vh` removed the
-   condition that caused that, so hero → fold can snap the way the original
-   design called for. */
+   reused. The light surface arrives later, at the seam. */
 .pv-fold {
   background: var(--color-pv-fold-bg);
   border-top: 1px solid var(--color-pv-border-on-dark);
   min-height: 100vh;
-  scroll-snap-align: start;
   /* Content is already vertically centered by `align-items`, so this top
      padding is only a floor, not doing any centering work itself — kept
      modest so taller "at a glance" content (more role/contribution bullets,
@@ -353,15 +320,10 @@ a.pv-outcome:focus-visible {
 
 /* -------------------------------------------------------- case study -- */
 
-/* The third and last snap point (see the `:root:has(.pv-view)` comment
-   above) — nothing below it is a snap target, so once a visitor has
-   scrolled into the case body, however long it runs, there's nothing left
-   to catch on. */
 .pv-case {
   background: var(--color-pv-cs-bg);
   color: var(--color-pv-ink-on-light);
   padding: 6vh 8vw 14vh;
-  scroll-snap-align: start;
 }
 
 .pv-case-inner {
@@ -574,13 +536,7 @@ a.pv-outcome:focus-visible {
 /* ------------------------------------------------------ case-study toggle -- */
 
 /* The slot the gallery mounts its "tell me more" control into. Empty, and
-   therefore invisible, on the standalone page.
-
-   Deliberately not a snap point of its own — the original design keeps this
-   control inside the fold's own bounds rather than as a separate section, so
-   scroll only ever needs to land on hero, fold, or the case study
-   (`.pv-case`). Giving this its own `scroll-snap-align` added a fourth,
-   oddly-thin stop between fold and case that scroll would catch on. */
+   therefore invisible, on the standalone page. */
 .pv-fold-actions:not(:empty) {
   background: var(--color-pv-fold-bg);
   padding: 0 8vw 6vh;

@@ -18,6 +18,12 @@ export interface ScreensProject {
   total: string;
   name: string;
   meta: string;
+  /** Taxonomy tags — drive the gallery graph's screens↔skill edges. Left
+   * empty for a screens set that anchors to a published project (see
+   * `anchorId` in gallery-types.ts): the project's own `skills` already
+   * supplies those edges, so repeating them here would just duplicate
+   * lines in the graph. */
+  skills: string[];
   intro: string[];
   blocks: ScreensBlock[];
 }
@@ -29,6 +35,7 @@ export const selectScreensProjects: ScreensProject[] = [
     total: '04',
     name: 'Agentic Financial Planning Platform',
     meta: 'Global Consumer Goods Brand · Lead Designer · 2025–2026',
+    skills: [],
     intro: [
       "A sales forecasting and planning platform for a global consumer goods brand. Planners use it to track performance against forecast and plan, work out why the two have diverged, and model what to do about it. Agents run underneath, generating the signals, diagnosing causes, and proposing actions, which added a question on top of the usual ones about what data to show and when: how much of the model's reasoning does a planner need to see before acting on it?",
     ],
@@ -94,6 +101,13 @@ export const selectScreensProjects: ScreensProject[] = [
     total: '04',
     name: 'Dialog for Data',
     meta: 'Accenture · Solo Designer · 2024 · Concept and Workshop Demo',
+    skills: [
+      'Conversational AI',
+      'Prototyping',
+      'Human-AI Trust',
+      'Systems Thinking',
+      'End-to-End Design',
+    ],
     intro: [
       'A proof of concept about where human and AI interaction was heading. It demonstrates how responses in a workflow conversation can be treated as distinct objects and used alongside AI to build an action plan that can be shared and questioned later.',
       'It follows a fictional VP of supply chain from an alert to a shared action plan.',
@@ -141,6 +155,13 @@ export const selectScreensProjects: ScreensProject[] = [
     total: '04',
     name: 'Talent Navigator',
     meta: 'Accenture · Lead Designer · 2025 – present',
+    skills: [
+      'Data Visualization',
+      'Information Architecture',
+      'Coordinated Views',
+      'Design Systems',
+      'Component Architecture',
+    ],
     intro: [
       'Talent Navigator estimates how AI changes the shape of a workforce: which tasks move, which skills to keep, build, or retire, and what capacity that frees. The screens here tell a data-driven story intended to precede tools to act on the analysis. Every element of that story is a model judgment that needs to be defensible.',
       'There is no AI assistant in the product today, and one would be welcome. However, the constraint we set was to answer as much as possible through good data visualization principles, so conversation would not become the workaround for things the screen should already show and facilitate.',
@@ -191,6 +212,13 @@ export const selectScreensProjects: ScreensProject[] = [
     total: '04',
     name: 'Wealth Advisor Platform',
     meta: 'Financial Services · Solo Designer · 2022',
+    skills: [
+      'Data Visualization',
+      'Information Architecture',
+      'Workflow Design',
+      'Systems Thinking',
+      'End-to-End Design',
+    ],
     intro: [
       'A book-of-business platform for relationship managers at a bank. It shows what they hold, what is worth pursuing, and how they are tracking against their office and their targets.',
       'The design problem was density. A relationship manager needs their whole book, their open pipeline, and their standing among peers legible at a glance, which is why almost no figure on these screens appears without something to read it against.',

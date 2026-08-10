@@ -48,29 +48,11 @@ function easeInOutQuad(t: number): number {
  * A deliberately slow, self-driven scroll — native `scrollIntoView({behavior:
  * 'smooth'})` picks its own (short) duration, which read as an abrupt jump
  * for a move this size. Tweening scrollTop directly gives control over pace.
- *
- * `container` is a `scroll-snap-type` container (hero/fold/fold-actions are
- * all snap points, so the case study is reachable at all — see
- * project-view.css). Suspended for the duration of the tween, and *not*
- * restored the moment it ends: fold-actions' own snap point sits ~106px
- * above where we're scrolling to (the case study itself), so re-enabling
- * snapping right away has the browser "correct" our landing spot straight
- * back toward it — visible as the view sliding down then hitching back up.
- * Snapping only needs to govern where a *visitor's* scroll gesture comes to
- * rest, so it's restored on their next actual scroll input instead.
  */
 function animateScroll(container: HTMLElement, target: number, duration: number): void {
   const start = container.scrollTop;
   const change = target - start;
   if (change === 0) return;
-  const previousSnapType = container.style.scrollSnapType;
-  container.style.scrollSnapType = 'none';
-  const restoreSnap = () => {
-    container.style.scrollSnapType = previousSnapType;
-  };
-  container.addEventListener('wheel', restoreSnap, { once: true, passive: true });
-  container.addEventListener('touchstart', restoreSnap, { once: true, passive: true });
-  container.addEventListener('keydown', restoreSnap, { once: true, passive: true });
   const startTime = performance.now();
   function tick(now: number) {
     const t = Math.min(1, (now - startTime) / duration);
@@ -123,13 +105,24 @@ export function initGallery(
   const originalTopRight = topRightEl.textContent ?? '';
 
   // --- Force layout -------------------------------------------------------
-  const skillNames = [...new Set(projects.flatMap((p) => p.skills))];
+  // A screens set can share its id with the project it anchors to (see
+  // `anchorId` in gallery-types.ts) — namespacing every force-node id by
+  // kind keeps that pair as two distinct simulated nodes instead of one
+  // overwriting the other in `nodeById` and the two rendering on top of
+  // each other.
+  const projectNodeId = (id: string) => `project:${id}`;
+  const screensNodeId = (id: string) => `screens:${id}`;
+  const skillNodeId = (name: string) => `skill:${name}`;
+
+  const skillNames = [
+    ...new Set([...projects.flatMap((p) => p.skills), ...screens.flatMap((s) => s.skills)]),
+  ];
   const width = window.innerWidth;
   const height = window.innerHeight;
 
   const forceNodes: ForceNode[] = [
     ...projects.map((p) => ({
-      id: p.id,
+      id: projectNodeId(p.id),
       kind: 'project' as const,
       radius: 80,
       x: width * 0.52 + (Math.random() - 0.5) * 40,
@@ -138,16 +131,16 @@ export function initGallery(
       vy: 0,
     })),
     ...skillNames.map((name) => ({
-      id: name,
+      id: skillNodeId(name),
       kind: 'skill' as const,
-      radius: 24,
+      radius: 46,
       x: width * 0.52 + (Math.random() - 0.5) * 200,
       y: height * 0.5 + (Math.random() - 0.5) * 200,
       vx: 0,
       vy: 0,
     })),
     ...screens.map((s) => ({
-      id: s.id,
+      id: screensNodeId(s.id),
       kind: 'screens' as const,
       radius: 85,
       x: width * 0.52 + (Math.random() - 0.5) * 200,
@@ -157,10 +150,18 @@ export function initGallery(
     })),
   ];
   const forceLinks: ForceLink[] = [
-    ...projects.flatMap((p) => p.skills.map((s) => ({ source: p.id, target: s }))),
+    ...projects.flatMap((p) =>
+      p.skills.map((s) => ({ source: projectNodeId(p.id), target: skillNodeId(s) })),
+    ),
+    ...screens.flatMap((s) =>
+      s.skills.map((skill) => ({ source: screensNodeId(s.id), target: skillNodeId(skill) })),
+    ),
     ...screens
       .filter((s) => s.anchorId)
-      .map((s) => ({ source: s.anchorId as string, target: s.id })),
+      .map((s) => ({
+        source: projectNodeId(s.anchorId as string),
+        target: screensNodeId(s.id),
+      })),
   ];
 
   const sim = new ForceGraph(forceNodes, forceLinks, {
@@ -169,7 +170,11 @@ export function initGallery(
     centerX: 0.52,
     centerY: 0.5,
   });
-  sim.warmUp(150);
+  // Runs the layout to rest before anything is ever painted (`warmUp` stops
+  // early once alpha decays past its threshold, so this is a cap, not a
+  // fixed duration) — the graph should never be seen mid-settle, only once
+  // it's already still.
+  sim.warmUp(1000);
 
   const nodeById = new Map(forceNodes.map((n) => [n.id, n]));
 
@@ -188,44 +193,105 @@ export function initGallery(
   });
 
   const skillLineEls: SVGLineElement[] = [];
-  const skillNodeEls: SVGCircleElement[] = [];
+  // One <g> per skill, translated as a whole each frame — the hit target,
+  // dot, label background, and label text inside it are laid out once, in
+  // the group's own local coordinates, and never touched again.
+  const skillGroupEls: SVGGElement[] = [];
+  const skillHitEls: SVGCircleElement[] = [];
+  const skillBgEls: SVGRectElement[] = [];
   const skillTextEls: SVGTextElement[] = [];
   const ns = 'http://www.w3.org/2000/svg';
+  // Every element below is created here rather than in the Astro template,
+  // so it never receives the `data-astro-cid-*` attribute Astro stamps onto
+  // template elements to scope this component's `<style>` block — any rule
+  // in there (`.pv-skill-node.pv-dim`, cursor on `.pv-skill-hit`, etc.)
+  // silently fails to match it. Interactive styling for these nodes is set
+  // inline instead, which doesn't depend on that scoping at all.
   for (const _link of forceLinks) {
     const line = document.createElementNS(ns, 'line');
-    line.setAttribute('stroke', 'rgba(31,35,31,0.09)');
+    line.setAttribute('stroke', 'rgba(31,35,31,0.14)');
     line.setAttribute('stroke-width', '1');
+    line.style.transition = 'opacity 0.25s ease';
     svg.appendChild(line);
     skillLineEls.push(line);
   }
   for (const name of skillNames) {
+    const g = document.createElementNS(ns, 'g');
+    g.style.transition = 'opacity 0.25s ease';
+    svg.appendChild(g);
+    skillGroupEls.push(g);
+
+    // Invisible, larger than the dot it sits under — the drag/hover target,
+    // since the visible dot alone is too small to grab comfortably.
+    const hit = document.createElementNS(ns, 'circle');
+    hit.setAttribute('r', '15');
+    hit.setAttribute('cx', '0');
+    hit.setAttribute('cy', '0');
+    hit.setAttribute('fill', 'transparent');
+    hit.style.cursor = 'grab';
+    hit.style.touchAction = 'none';
+    g.appendChild(hit);
+    skillHitEls.push(hit);
+
+    // Sized from the label's own text metrics once it's rendered (below).
+    const bg = document.createElementNS(ns, 'rect');
+    bg.setAttribute('rx', '3');
+    bg.setAttribute('fill', 'rgba(255,255,255,0.82)');
+    bg.setAttribute('pointer-events', 'none');
+    g.appendChild(bg);
+    skillBgEls.push(bg);
+
     const dot = document.createElementNS(ns, 'circle');
-    dot.setAttribute('r', '3');
-    dot.setAttribute('fill', 'rgba(31,35,31,0.18)');
-    svg.appendChild(dot);
-    skillNodeEls.push(dot);
+    dot.setAttribute('r', '4');
+    dot.setAttribute('cx', '0');
+    dot.setAttribute('cy', '0');
+    dot.setAttribute('fill', 'rgba(31,35,31,0.4)');
+    dot.setAttribute('pointer-events', 'none');
+    g.appendChild(dot);
+
     const text = document.createElementNS(ns, 'text');
-    text.setAttribute('dx', '8');
-    text.setAttribute('dy', '3');
+    text.setAttribute('dx', '9');
+    text.setAttribute('dy', '3.5');
     text.setAttribute('font-family', "'JetBrains Mono',monospace");
-    text.setAttribute('font-size', '9');
-    text.setAttribute('fill', 'rgba(31,35,31,0.32)');
+    text.setAttribute('font-size', '11');
+    text.setAttribute('font-weight', '600');
+    text.setAttribute('fill', 'rgba(31,35,31,0.62)');
     text.setAttribute('letter-spacing', '0.04em');
+    text.setAttribute('pointer-events', 'none');
     text.textContent = name;
-    svg.appendChild(text);
+    g.appendChild(text);
     skillTextEls.push(text);
   }
 
+  // The label background is sized from the text's rendered bounding box —
+  // measured once now, then again once the label font has actually loaded
+  // (the first measurement happens against whatever fallback font is
+  // showing, which is usually a bit narrower or wider than the real thing).
+  function sizeSkillLabels() {
+    const pad = { x: 4, y: 2 };
+    skillTextEls.forEach((text, i) => {
+      const bg = skillBgEls[i];
+      if (!bg) return;
+      const box = text.getBBox();
+      bg.setAttribute('x', String(box.x - pad.x));
+      bg.setAttribute('y', String(box.y - pad.y));
+      bg.setAttribute('width', String(box.width + pad.x * 2));
+      bg.setAttribute('height', String(box.height + pad.y * 2));
+    });
+  }
+  sizeSkillLabels();
+  void document.fonts?.ready.then(sizeSkillLabels);
+
   function paint() {
     projects.forEach((p) => {
-      const node = nodeById.get(p.id);
+      const node = nodeById.get(projectNodeId(p.id));
       const el = projectEls.get(p.id);
       if (!node || !el) return;
       el.style.left = `${node.x}px`;
       el.style.top = `${node.y}px`;
     });
     screens.forEach((s) => {
-      const node = nodeById.get(s.id);
+      const node = nodeById.get(screensNodeId(s.id));
       const el = screensEls.get(s.id);
       if (!node || !el) return;
       el.style.left = `${node.x}px`;
@@ -242,14 +308,10 @@ export function initGallery(
       line.setAttribute('y2', String(target.y));
     });
     skillNames.forEach((name, i) => {
-      const node = nodeById.get(name);
-      const dot = skillNodeEls[i];
-      const text = skillTextEls[i];
-      if (!node || !dot || !text) return;
-      dot.setAttribute('cx', String(node.x));
-      dot.setAttribute('cy', String(node.y));
-      text.setAttribute('x', String(node.x));
-      text.setAttribute('y', String(node.y));
+      const node = nodeById.get(skillNodeId(name));
+      const g = skillGroupEls[i];
+      if (!node || !g) return;
+      g.setAttribute('transform', `translate(${node.x},${node.y})`);
     });
   }
 
@@ -278,6 +340,181 @@ export function initGallery(
     },
     { passive: true },
   );
+
+  // --- Dragging ---------------------------------------------------------
+  // Every node stays part of the live simulation: picking one up pins it to
+  // the pointer (still exerting its usual charge/collision on everything
+  // else) and dropping it releases the pin, letting the graph resettle
+  // around wherever it landed.
+  const DRAG_THRESHOLD = 4;
+
+  // A node dragged (rather than merely clicked) shouldn't also open — set
+  // right before the pointerup that ends a drag, and consumed by that same
+  // element's click handler, which fires immediately after.
+  const justDragged = new Set<string>();
+
+  function reheat() {
+    sim.alpha = Math.max(sim.alpha, 0.35);
+    if (!rafId) rafId = requestAnimationFrame(step);
+  }
+
+  function makeDraggable(el: HTMLElement | SVGElement, node: ForceNode, id: string) {
+    let pointerId: number | null = null;
+    let startX = 0;
+    let startY = 0;
+    let grabDx = 0;
+    let grabDy = 0;
+    let moved = false;
+
+    function onMove(event: PointerEvent) {
+      if (event.pointerId !== pointerId) return;
+      if (!moved && Math.hypot(event.clientX - startX, event.clientY - startY) > DRAG_THRESHOLD) {
+        moved = true;
+        el.setAttribute('data-dragging', '');
+        el.style.cursor = 'grabbing';
+      }
+      if (!moved) return;
+      node.fx = event.clientX + grabDx;
+      node.fy = event.clientY + grabDy;
+      reheat();
+    }
+
+    // `pointercancel` (browser takes the gesture over, e.g. for scroll) is
+    // never followed by a `click` — marking `justDragged` there would leak
+    // and wrongly swallow a later, unrelated click on this node.
+    function endDrag(event: PointerEvent, cancelled: boolean) {
+      if (event.pointerId !== pointerId) return;
+      el.releasePointerCapture(event.pointerId);
+      pointerId = null;
+      node.fx = undefined;
+      node.fy = undefined;
+      el.removeAttribute('data-dragging');
+      el.style.cursor = 'grab';
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerCancel);
+      if (moved) {
+        if (!cancelled) justDragged.add(id);
+        reheat();
+      }
+    }
+    function onPointerUp(event: PointerEvent) {
+      endDrag(event, false);
+    }
+    function onPointerCancel(event: PointerEvent) {
+      endDrag(event, true);
+    }
+
+    el.addEventListener('pointerdown', ((event: Event) => {
+      const pe = event as PointerEvent;
+      if (pe.button !== 0 || pe.metaKey || pe.ctrlKey || pe.shiftKey || pe.altKey) {
+        return;
+      }
+      pointerId = pe.pointerId;
+      startX = pe.clientX;
+      startY = pe.clientY;
+      grabDx = node.x - pe.clientX;
+      grabDy = node.y - pe.clientY;
+      moved = false;
+      el.setPointerCapture(pe.pointerId);
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onPointerUp);
+      window.addEventListener('pointercancel', onPointerCancel);
+    }) as EventListener);
+    el.addEventListener('dragstart', (event) => event.preventDefault());
+  }
+
+  projects.forEach((p) => {
+    const el = projectEls.get(p.id);
+    const node = nodeById.get(projectNodeId(p.id));
+    if (el && node) makeDraggable(el, node, p.id);
+  });
+  screens.forEach((s) => {
+    const el = screensEls.get(s.id);
+    const node = nodeById.get(screensNodeId(s.id));
+    if (el && node) makeDraggable(el, node, s.id);
+  });
+  skillNames.forEach((name, i) => {
+    const hit = skillHitEls[i];
+    const node = nodeById.get(skillNodeId(name));
+    if (hit && node) makeDraggable(hit, node, skillNodeId(name));
+  });
+
+  // --- Hover/focus highlight -------------------------------------------------
+  // Hovering or focusing a project/screens node fades everything except it
+  // and the skills it links to, so the shared-skill connections it has are
+  // easy to trace in a graph that otherwise has a lot going on at once.
+  const skillsByNode = new Map<string, Set<string>>();
+  function linkSkill(nodeId: string, skillName: string) {
+    const set = skillsByNode.get(nodeId) ?? new Set<string>();
+    set.add(skillNodeId(skillName));
+    skillsByNode.set(nodeId, set);
+  }
+  projects.forEach((p) => {
+    p.skills.forEach((s) => {
+      linkSkill(projectNodeId(p.id), s);
+    });
+  });
+  screens.forEach((s) => {
+    s.skills.forEach((skill) => {
+      linkSkill(screensNodeId(s.id), skill);
+    });
+  });
+
+  // A screens set anchored to a project stays lit alongside it — the line
+  // between them stays lit too, so leaving the other end dim would point a
+  // bright line at a faded node.
+  const anchorPartner = new Map<string, string>();
+  screens.forEach((s) => {
+    if (!s.anchorId) return;
+    const a = projectNodeId(s.anchorId);
+    const b = screensNodeId(s.id);
+    anchorPartner.set(a, b);
+    anchorPartner.set(b, a);
+  });
+
+  function setHighlight(activeId: string | null) {
+    const connected = activeId ? skillsByNode.get(activeId) : null;
+    const partner = activeId ? anchorPartner.get(activeId) : undefined;
+    const isActive = (id: string) => id === activeId || id === partner;
+
+    projects.forEach((p) => {
+      const el = projectEls.get(p.id);
+      el?.classList.toggle('pv-dim', activeId !== null && !isActive(projectNodeId(p.id)));
+    });
+    screens.forEach((s) => {
+      const el = screensEls.get(s.id);
+      el?.classList.toggle('pv-dim', activeId !== null && !isActive(screensNodeId(s.id)));
+    });
+    skillNames.forEach((name, i) => {
+      const g = skillGroupEls[i];
+      if (!g) return;
+      const dim = activeId !== null && !connected?.has(skillNodeId(name));
+      g.style.opacity = dim ? '0.12' : '1';
+    });
+    forceLinks.forEach((link, i) => {
+      const line = skillLineEls[i];
+      if (!line) return;
+      const touchesActive = link.source === activeId || link.target === activeId;
+      const dim = activeId !== null && !touchesActive;
+      line.style.opacity = dim ? '0.02' : '1';
+    });
+  }
+
+  function bindHighlight(el: HTMLElement, id: string) {
+    el.addEventListener('pointerenter', () => setHighlight(id));
+    el.addEventListener('pointerleave', () => setHighlight(null));
+    el.addEventListener('focus', () => setHighlight(id));
+    el.addEventListener('blur', () => setHighlight(null));
+  }
+  projects.forEach((p) => {
+    const el = projectEls.get(p.id);
+    if (el) bindHighlight(el, projectNodeId(p.id));
+  });
+  screens.forEach((s) => {
+    const el = screensEls.get(s.id);
+    if (el) bindHighlight(el, screensNodeId(s.id));
+  });
 
   // --- Opening a node -------------------------------------------------------
   // Both a project and a screens node open the same way: a shape grows from
@@ -609,6 +846,11 @@ export function initGallery(
     el.addEventListener('focus', prefetch, { once: true });
 
     el.addEventListener('click', (event) => {
+      // A drag that just ended shouldn't also open the node.
+      if (justDragged.delete(p.id)) {
+        event.preventDefault();
+        return;
+      }
       // Modified and non-primary clicks keep their normal link behaviour.
       if (
         event.defaultPrevented ||
@@ -634,6 +876,10 @@ export function initGallery(
     el.addEventListener('focus', prefetch, { once: true });
 
     el.addEventListener('click', (event) => {
+      if (justDragged.delete(s.id)) {
+        event.preventDefault();
+        return;
+      }
       if (
         event.defaultPrevented ||
         event.button !== 0 ||
