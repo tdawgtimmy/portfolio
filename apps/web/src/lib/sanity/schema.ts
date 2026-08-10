@@ -47,6 +47,8 @@ export const outcomeSchema = z.object({
   label: z.string(),
   /** `star` is the gold identity mark, reserved for awards. */
   kind: z.enum(['check', 'star', 'status']),
+  /** Present when the chip should link out — e.g. an award's public entry page. */
+  url: nullish(z.string().url()),
 });
 
 /** The fold between a project's hero and its case study. */

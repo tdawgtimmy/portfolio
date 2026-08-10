@@ -43,7 +43,7 @@ export const PROJECTS_QUERY = groq`
       "role": coalesce(role, []),
       "contribution": coalesce(contribution, []),
       "outcomeLabel": coalesce(outcomeLabel, "Outcome"),
-      "outcomes": coalesce(outcomes[]{label, kind}, []),
+      "outcomes": coalesce(outcomes[]{label, kind, url}, []),
       whyItMattered
     },
     lede,

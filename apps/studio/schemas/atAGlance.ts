@@ -87,6 +87,12 @@ export const atAGlance = defineType({
               initialValue: 'check',
               validation: (rule) => rule.required(),
             }),
+            defineField({
+              name: 'url',
+              title: 'URL',
+              type: 'url',
+              description: "Optional. Makes the chip a link — e.g. an award's public entry page.",
+            }),
           ],
           preview: { select: { title: 'label', subtitle: 'kind' } },
         }),

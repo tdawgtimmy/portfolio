@@ -38,11 +38,25 @@ const { glance } = Astro.props;
         <div class="pv-glance-block">
           <div class="pv-label">{glance.outcomeLabel}</div>
           <ul class="pv-outcomes">
-            {glance.outcomes.map((outcome) => (
-              <li class="pv-outcome" data-kind={outcome.kind}>
-                {outcome.label}
-              </li>
-            ))}
+            {glance.outcomes.map((outcome) =>
+              outcome.url ? (
+                <li>
+                  <a
+                    class="pv-outcome"
+                    data-kind={outcome.kind}
+                    href={outcome.url}
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    {outcome.label}
+                  </a>
+                </li>
+              ) : (
+                <li class="pv-outcome" data-kind={outcome.kind}>
+                  {outcome.label}
+                </li>
+              ),
+            )}
           </ul>
         </div>
       )
