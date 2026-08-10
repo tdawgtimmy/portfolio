@@ -18,7 +18,6 @@ const skillTags = [
     <PageFrame
       chrome="dark"
       topRight={`00 / ${String(career.length).padStart(2, '0')}`}
-      pageNumber="P.02"
       current="about"
     />
 
@@ -34,7 +33,7 @@ const skillTags = [
       <div class="pv-about-tags">
         {skillTags.map((s) => <div class="pv-about-tag">{s}</div>)}
       </div>
-      <div class="pv-about-scroll-hint">scroll — career, as a graph ↓</div>
+      <div class="pv-about-scroll-hint">scroll ↓</div>
     </section>
 
     <section class="pv-graph-section" data-graph-section>

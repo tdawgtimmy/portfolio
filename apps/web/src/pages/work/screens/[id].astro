@@ -17,11 +17,6 @@ const description = project.intro[0] ?? project.meta;
 ---
 
 <BareLayout title={`${project.name} — Selected screens`} description={description}>
-  <PageFrame
-    chrome="light"
-    topRight="SELECTED SCREENS"
-    pageNumber={`${project.num}/${project.total}`}
-    current="work"
-  />
+  <PageFrame chrome="light" topRight={project.name} current="work" back />
   <SelectScreensView project={project} />
 </BareLayout>

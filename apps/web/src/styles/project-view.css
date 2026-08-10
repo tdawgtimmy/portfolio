@@ -17,6 +17,30 @@
  *     per project.
  */
 
+/* The gallery's injected view scrolls inside `.pv-project-view`, which sets
+   its own `scroll-snap-type` (see Gallery.astro). The standalone
+   /work/<slug>/ page has no such wrapper — it scrolls at the document level
+   — so it needs the same snap type set here, scoped to pages that actually
+   render a project view.
+
+   `proximity`, not `mandatory` — verified against real Chromium, not just
+   read off the original mockup: `mandatory` traps a scroll gesture that
+   starts at the fold and tries to cross into the case study, snapping it
+   straight back to the fold instead of landing on `.pv-case`'s snap point
+   below. `proximity` still glides to a snap point when a gesture ends near
+   one, without that trap.
+
+   `scroll-behavior: auto` overrides global.css's `scroll-behavior: smooth`
+   on the html root. Combining CSS scroll-snap with smooth scroll-behavior is
+   a known cross-browser landmine — the two easing curves fight, which reads
+   as exactly the stutter this was rebuilt to get rid of. The snap points
+   already provide their own glide; nothing here needs the global smooth
+   behavior on top. */
+:root:has(.pv-view) {
+  scroll-snap-type: y proximity;
+  scroll-behavior: auto;
+}
+
 .pv-view {
   --pv-accent: var(--color-pv-sig-blue);
 
@@ -138,22 +162,31 @@
 /* A distinct, slightly lighter dark from the hero — not the same value
    reused. The light surface arrives later, at the seam.
 
-   Deliberately *not* a snap point. The handoff records that `mandatory`
-   snapping trapped scroll at the fold; with the fold grown from one
-   paragraph into the full At a Glance section, `proximity` reproduced the
-   same fault — scrolling toward the case study lands within the fold's
-   snap threshold and gets pulled back, so the control below it could not be
-   reached at all. The hero stays the one snap point, which is the part that
-   wanted snapping anyway. */
+   A snap point again, now that the fold is held to ~one screen: it used to
+   grow with the At a Glance content (sometimes several screens tall), and a
+   `proximity` snap point that size re-trapped scroll on the way to the case
+   study below it. Pinning the fold to `min-height: 100vh` removed the
+   condition that caused that, so hero → fold can snap the way the original
+   design called for. */
 .pv-fold {
   background: var(--color-pv-fold-bg);
   border-top: 1px solid var(--color-pv-border-on-dark);
-  padding: 12vh 8vw;
+  min-height: 100vh;
+  scroll-snap-align: start;
+  /* Content is already vertically centered by `align-items`, so this top
+     padding is only a floor, not doing any centering work itself — kept
+     modest so taller "at a glance" content (more role/contribution bullets,
+     more outcome chips) still fits inside one screen instead of pushing the
+     fold past `min-height` and reintroducing the scroll-trap it exists to
+     prevent (see comment above). */
+  padding: 6vh 8vw 3vh;
+  display: flex;
+  align-items: center;
 }
 
 .pv-fold-inner {
   max-width: 1100px;
-  margin: 0 auto;
+  width: 100%;
 }
 
 .pv-label {
@@ -162,7 +195,7 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-pv-sig-blue);
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem;
 }
 
 .pv-challenge {
@@ -174,6 +207,7 @@
   color: var(--color-pv-ink-on-dark);
   max-width: 40ch;
   margin: 0;
+  margin-left: -20px;
   padding-left: 20px;
   border-left: 2px solid var(--pv-accent);
 }
@@ -183,14 +217,14 @@
   line-height: 1.7;
   color: var(--color-pv-muted-on-dark);
   max-width: 62ch;
-  margin: 1.5rem 0 0 22px;
+  margin: 0.75rem 0 0;
 }
 
 .pv-glance-cols {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4vw;
-  margin-top: 4rem;
+  margin-top: 1.5rem;
 }
 
 .pv-bullets {
@@ -238,6 +272,19 @@
   align-items: center;
   gap: 10px;
 }
+/* Only chips with a `url` render as an `<a>` — same chip, plus a hint that
+   it goes somewhere. */
+a.pv-outcome {
+  text-decoration: none;
+  cursor: pointer;
+}
+a.pv-outcome:hover {
+  border-color: var(--pv-accent);
+}
+a.pv-outcome:focus-visible {
+  outline: 2px solid var(--color-pv-sig-blue);
+  outline-offset: 2px;
+}
 .pv-outcome::before {
   content: '✓';
   color: var(--pv-accent-lift);
@@ -267,18 +314,25 @@
 }
 
 .pv-glance-block {
-  margin-top: 3.5rem;
+  margin-top: 1.25rem;
+}
+/* More air above "why it mattered" specifically — it was reading as glued
+   to the outcome chips (including the status one) directly above it. Dialed
+   back from 2.75rem now that the fold overall needs to run shorter. */
+.pv-glance-block:has(.pv-why) {
+  margin-top: 2rem;
 }
 
 /* -------------------------------------------------------------- seam -- */
 
 /* The handoff's "seam": the one place the surface turns from the dark
-   product world to the light reading surface. Gradient plus a dashed rule,
-   so the change reads as intentional rather than as a section that failed
-   to inherit a background. */
+   product world to the light reading surface. A flat cut to the case
+   study's own background, not a gradient — every other edge in this view is
+   sharp, and a soft blend here read as a section that failed to inherit a
+   background rather than an intentional break. */
 .pv-seam {
-  background: linear-gradient(to bottom, var(--color-pv-fold-bg), var(--color-pv-cs-bg));
-  padding: 64px 8vw 0;
+  background: var(--color-pv-cs-bg);
+  padding: 48px 8vw 0;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -299,10 +353,15 @@
 
 /* -------------------------------------------------------- case study -- */
 
+/* The third and last snap point (see the `:root:has(.pv-view)` comment
+   above) — nothing below it is a snap target, so once a visitor has
+   scrolled into the case body, however long it runs, there's nothing left
+   to catch on. */
 .pv-case {
   background: var(--color-pv-cs-bg);
   color: var(--color-pv-ink-on-light);
   padding: 6vh 8vw 14vh;
+  scroll-snap-align: start;
 }
 
 .pv-case-inner {
@@ -457,12 +516,6 @@
   border-top-width: 1px;
   border-right-width: 1px;
 }
-.pv-figure-corner[data-c='bl'] {
-  bottom: 0;
-  left: 0;
-  border-bottom-width: 1px;
-  border-left-width: 1px;
-}
 .pv-figure-corner[data-c='br'] {
   bottom: 0;
   right: 0;
@@ -520,32 +573,17 @@
 
 /* ------------------------------------------------------ case-study toggle -- */
 
-/* "Back to all projects". A real link on the standalone page, a button the
-   gallery renders over an injected view — one rule for both. */
-.pv-back {
-  position: fixed;
-  top: 58px;
-  left: 6vw;
-  z-index: 31;
-  font-family: var(--font-label);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  color: var(--color-pv-muted-on-dark);
-  text-decoration: none;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-}
-.pv-back:hover {
-  color: var(--color-pv-ink-on-dark);
-}
-
 /* The slot the gallery mounts its "tell me more" control into. Empty, and
-   therefore invisible, on the standalone page. */
+   therefore invisible, on the standalone page.
+
+   Deliberately not a snap point of its own — the original design keeps this
+   control inside the fold's own bounds rather than as a separate section, so
+   scroll only ever needs to land on hero, fold, or the case study
+   (`.pv-case`). Giving this its own `scroll-snap-align` added a fourth,
+   oddly-thin stop between fold and case that scroll would catch on. */
 .pv-fold-actions:not(:empty) {
   background: var(--color-pv-fold-bg);
-  padding: 0 8vw 12vh;
+  padding: 0 8vw 6vh;
 }
 
 /* Lifted by default because the gallery mounts this on the dark fold; inked
@@ -567,6 +605,11 @@
 .pv-case .pv-case-toggle {
   color: var(--pv-accent-ink);
 }
+/* Right below "why it mattered," not the wide gap the same control needs
+   when it closes out the case-study prose further down the page. */
+.pv-fold-actions .pv-case-toggle {
+  margin-top: 0.5rem;
+}
 .pv-case-toggle:hover {
   background: color-mix(in srgb, var(--pv-accent) 12%, transparent);
 }
@@ -577,6 +620,11 @@
   display: grid;
   grid-template-rows: 1fr;
   transition: grid-template-rows 0.5s ease;
+  /* Its own height changes right as the "tell me more" scroll animation
+     runs (gallery.ts). Without this, the browser's scroll-anchoring
+     "corrects" our explicit scrollTop writes to compensate for that growth,
+     which reads as a stray overshoot right at the end of the scroll. */
+  overflow-anchor: none;
 }
 .pv-collapse[data-collapsed='true'] {
   grid-template-rows: 0fr;

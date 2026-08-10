@@ -1,0 +1,189 @@
+/**
+ * "Selected screens": a sticky intro column beside a running column of
+ * framed screens, subheads, and notes.
+ *
+ * Plain CSS, not a scoped <style>, for the same reason as project-view.css:
+ * the gallery lifts a screens node's own page into itself and injects this
+ * markup on the home page, where SelectScreensView.astro never renders
+ * server-side — a scoped style would only ship on the standalone page.
+ */
+
+.ss-page {
+  background: var(--color-pv-cs-bg);
+  color: var(--color-pv-ink-on-light);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+}
+
+.ss-layout {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 16vh 5vw 14vh;
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 6vw;
+  align-items: start;
+}
+
+.ss-intro {
+  position: sticky;
+  top: 16vh;
+}
+
+.ss-kicker {
+  font-family: var(--font-label);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #40342c;
+  margin-bottom: 1.25rem;
+}
+
+.ss-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(28px, 2.6vw, 40px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.75rem;
+}
+
+.ss-meta {
+  font-family: var(--font-label);
+  font-size: 12px;
+  color: var(--color-pv-muted-on-light);
+  letter-spacing: 0.04em;
+  margin-bottom: 2rem;
+}
+
+.ss-intro-para {
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--color-pv-muted-on-light);
+  margin: 0 0 1.1rem;
+}
+
+.ss-subhead {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+  margin: 3.5rem 0 1rem;
+}
+
+.ss-text {
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--color-pv-muted-on-light);
+  max-width: 72ch;
+  margin: 0 0 1.1rem;
+}
+
+.ss-inline-kicker {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 17px;
+  color: #40342c;
+  margin: 2.25rem 0 0.75rem;
+}
+
+.ss-screen {
+  margin: 2.5rem 0;
+}
+.ss-screen-frame {
+  position: relative;
+  padding: 12px;
+}
+.ss-corner {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 0 solid #40342c;
+}
+.ss-corner-tl {
+  top: 0;
+  left: 0;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+.ss-corner-tr {
+  top: 0;
+  right: 0;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+.ss-corner-br {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+.ss-screen-placeholder {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: var(--color-pv-cs-surface);
+  border: 1px solid var(--color-pv-cs-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-label);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--color-pv-muted-on-light);
+  text-align: center;
+  padding: 1rem;
+}
+.ss-screen-caption-row {
+  font-family: var(--font-label);
+  font-size: 10px;
+  color: var(--color-pv-muted-on-light);
+  letter-spacing: 0.05em;
+  margin-top: 10px;
+  display: flex;
+  justify-content: space-between;
+}
+.ss-screen-caption {
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--color-pv-ink-on-light);
+  max-width: 72ch;
+  margin-top: 0.85rem;
+}
+.ss-screen-footnote {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #8a8578;
+  max-width: 72ch;
+  margin-top: 0.6rem;
+}
+
+.ss-note {
+  border: 1px solid var(--color-pv-cs-border);
+  padding: 1.25rem 1.5rem;
+  margin: 2rem 0;
+  max-width: 72ch;
+}
+.ss-note-label {
+  font-family: var(--font-label);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: #40342c;
+  margin-bottom: 0.6rem;
+}
+.ss-note-text {
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--color-pv-muted-on-light);
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .ss-layout {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+  .ss-intro {
+    position: static;
+  }
+}

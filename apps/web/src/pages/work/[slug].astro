@@ -8,16 +8,14 @@ import { urlFor } from '~/lib/sanity/image';
 
 export const getStaticPaths = (async () => {
   const projects = await getCollection('projects');
-  return projects.map((entry, index) => ({
+  return projects.map((entry) => ({
     params: { slug: entry.data.slug },
-    props: { project: entry.data, index, total: projects.length },
+    props: { project: entry.data },
   }));
 }) satisfies GetStaticPaths;
 
-const { project, index, total } = Astro.props;
+const { project } = Astro.props;
 const socialImage = project.cover ? urlFor(project.cover, { width: 1200, height: 630 }) : undefined;
-
-const position = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
 ---
 
 <BareLayout
@@ -26,7 +24,14 @@ const position = `${String(index + 1).padStart(2, '0')} / ${String(total).padSta
   image={socialImage ?? undefined}
   type="article"
 >
-  <PageFrame chrome="dark" topRight={position} pageNumber="P.01" current="work" />
-  <a class="pv-back" href="/">← all projects</a>
+  <PageFrame chrome="dark" topRight={project.title} current="work" back />
   <ProjectView project={project} />
 </BareLayout>
+
+<script>
+  import { watchCaseChrome } from '~/lib/caseChrome';
+
+  const frame = document.querySelector<HTMLElement>('.pv-frame');
+  const caseEl = document.querySelector<HTMLElement>('.pv-case');
+  if (frame && caseEl) watchCaseChrome(window, caseEl, frame);
+</script>

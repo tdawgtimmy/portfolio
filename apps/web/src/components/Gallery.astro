@@ -18,9 +18,11 @@
  */
 import PageFrame from '~/components/PageFrame.astro';
 import type { GalleryProject, GalleryScreensNode } from '~/lib/gallery-types';
-// Imported here, unused by this component's own markup: it styles the view
-// injected at runtime, which by definition isn't present at build time.
+// Imported here, unused by this component's own markup: they style the
+// project/screens views injected at runtime, which by definition aren't
+// present at build time.
 import '~/styles/project-view.css';
+import '~/styles/select-screens.css';
 
 interface Props {
   projects: GalleryProject[];
@@ -31,14 +33,12 @@ const { projects, screens } = Astro.props;
 ---
 
 <div class="pv-gallery-root" data-pv-root>
-  <PageFrame chrome="light" topRight="SELECTED WORK" pageNumber="P.01" current="work" />
+  <PageFrame chrome="light" topRight="selected work" current="work" />
 
   <div class="pv-gallery" data-pv-gallery>
     <h1 class="pv-gallery-heading">Selected work</h1>
     <p class="pv-gallery-sub">
-      {projects.length}
-      {projects.length === 1 ? ' project' : ' projects'}, connected by the skills they share. Click
-      one to open it.
+      Case studies and selected screens connected by the screens they share. Click one to view more.
     </p>
     <svg class="pv-gallery-svg" data-pv-svg aria-hidden="true"></svg>
     <div class="pv-nodes" data-pv-nodes>
@@ -61,6 +61,17 @@ const { projects, screens } = Astro.props;
           </a>
         ))
       }
+    </div>
+
+    <div class="pv-legend" aria-hidden="true">
+      <span class="pv-legend-item">
+        <span class="pv-legend-circle"></span>
+        case study
+      </span>
+      <span class="pv-legend-item">
+        <span class="pv-legend-diamond"></span>
+        product screens
+      </span>
     </div>
   </div>
 
@@ -114,7 +125,7 @@ const { projects, screens } = Astro.props;
   .pv-gallery-heading {
     position: absolute;
     top: 8vh;
-    left: 6vw;
+    left: 8vw;
     z-index: 2;
     font-family: var(--font-display);
     font-weight: 700;
@@ -125,7 +136,7 @@ const { projects, screens } = Astro.props;
   .pv-gallery-sub {
     position: absolute;
     top: calc(8vh + 52px);
-    left: 6vw;
+    left: 8vw;
     z-index: 2;
     font-size: 14px;
     color: var(--color-pv-muted-on-light);
@@ -185,8 +196,8 @@ const { projects, screens } = Astro.props;
     outline-offset: 4px;
   }
   .pv-node-dot {
-    width: 112px;
-    height: 112px;
+    width: 80px;
+    height: 80px;
     border-radius: 50%;
     border-width: 2px;
     border-style: solid;
@@ -240,8 +251,8 @@ const { projects, screens } = Astro.props;
     outline-offset: 4px;
   }
   .pv-screens-diamond {
-    width: 16px;
-    height: 16px;
+    width: 34px;
+    height: 34px;
     background: #40342c;
     transform: rotate(45deg);
     transition: transform 0.2s ease;
@@ -252,9 +263,9 @@ const { projects, screens } = Astro.props;
   }
   .pv-screens-name {
     font-family: var(--font-label);
-    font-size: 9px;
+    font-size: 12px;
     letter-spacing: 0.04em;
-    margin-top: 9px;
+    margin-top: 10px;
     white-space: nowrap;
     color: var(--color-pv-muted-on-light);
   }
@@ -278,9 +289,46 @@ const { projects, screens } = Astro.props;
     background: var(--color-pv-hero-bg);
     transition: opacity 0.35s ease;
     overflow-y: auto;
-    /* proximity, not mandatory — mandatory trapped scroll at the fold and
-       blocked reaching the case study below it. */
+    /* proximity, matching the standalone page (see project-view.css for why
+       — verified against real Chromium: `mandatory` traps a scroll gesture
+       crossing from the fold into the case study, snapping it back to the
+       fold). This container never inherits global.css's `scroll-behavior:
+       smooth`, since that's scoped to the html root and this is its own
+       scroll container, so no override is needed here. */
     scroll-snap-type: y proximity;
+  }
+
+  .pv-legend {
+    position: absolute;
+    bottom: 6vh;
+    left: 8vw;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .pv-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-label);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    color: var(--color-pv-muted-on-light);
+  }
+  .pv-legend-circle {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #2c3b50;
+    flex: none;
+  }
+  .pv-legend-diamond {
+    width: 12px;
+    height: 12px;
+    background: #40342c;
+    transform: rotate(45deg);
+    flex: none;
   }
 
   @media (max-width: 900px) {
@@ -288,8 +336,15 @@ const { projects, screens } = Astro.props;
       font-size: 28px;
     }
     .pv-node-dot {
-      width: 88px;
-      height: 88px;
+      width: 64px;
+      height: 64px;
+    }
+    .pv-screens-diamond {
+      width: 26px;
+      height: 26px;
+    }
+    .pv-legend {
+      bottom: 4vh;
     }
   }
 

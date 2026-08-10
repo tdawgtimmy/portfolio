@@ -1,9 +1,24 @@
 ---
 /**
- * Fixed chrome shared by Gallery, About, and Contact: top/bottom ruled tick
- * bars, the "TIM MAJOR" wordmark, a top-right label, a bottom-left page
- * number, and the work/about/contact nav — all from the Claude Design
- * prototype.
+ * Fixed chrome shared by every page: top/bottom ruled tick bars, the "tim
+ * major" wordmark, a top-right current-page label, and the
+ * work/about/contact nav — all from the Claude Design prototype.
+ *
+ * The wordmark is a real link back to "/" — top-left is where people
+ * instinctively reach for "back", so it doubles as the site's only back/home
+ * affordance. `topRight` is purely informational (current page/section);
+ * it used to also carry a clickable "Selected work /" breadcrumb prefix, but
+ * that was a second, redundant way to do exactly what the wordmark now does,
+ * in a corner nobody reaches for first.
+ *
+ * A bare wordmark reads as identity, not as a control — `back` adds a
+ * leading arrow and a more explicit accessible name so the affordance is
+ * visible at rest, not just discoverable on hover. Only true on pages
+ * actually reached *from* the gallery (a project or screens page); the
+ * gallery/about/contact are top-level destinations with nothing to "go
+ * back" to, so they render the plain wordmark. The in-page SPA flow (see
+ * gallery.ts's `setBackHandler`) toggles the same `data-back` state at
+ * runtime when it opens/closes a project or screens view in place.
  *
  * `chrome` sets the *initial* color scheme ("dark" ink on a dark page, or
  * "light" ink on a light page). Gallery needs to flip this at runtime as it
@@ -14,11 +29,11 @@
 interface Props {
   chrome?: 'dark' | 'light';
   topRight: string;
-  pageNumber: string;
   current: 'work' | 'about' | 'contact';
+  back?: boolean;
 }
 
-const { chrome = 'dark', topRight, pageNumber, current } = Astro.props;
+const { chrome = 'dark', topRight, current, back = false } = Astro.props;
 
 const links = [
   { key: 'work', href: '/', label: 'work' },
@@ -45,9 +60,15 @@ const links = [
     }
   </div>
 
-  <div class="pv-corner-label pv-corner-tl">TIM MAJOR</div>
+  <a
+    href="/"
+    class="pv-corner-label pv-corner-tl pv-brand"
+    data-brand-home
+    data-back={back ? '' : undefined}
+    aria-label={back ? 'Tim Major — back to selected work' : 'Tim Major — home'}
+    ><span class="pv-brand-arrow" aria-hidden="true">←</span>tim major</a
+  >
   <div class="pv-corner-label pv-corner-tr" data-chrome-topright>{topRight}</div>
-  <div class="pv-corner-label pv-corner-bl">{pageNumber}</div>
   <nav class="pv-corner-label pv-corner-br" aria-label="Primary">
     {
       links.map((link) => (
@@ -131,10 +152,6 @@ const links = [
     right: 6vw;
     text-align: right;
   }
-  .pv-corner-bl {
-    bottom: 32px;
-    left: 6vw;
-  }
   .pv-corner-br {
     bottom: 32px;
     right: 6vw;
@@ -150,5 +167,25 @@ const links = [
   }
   .pv-nav-link-current {
     color: var(--chrome-text);
+  }
+
+  .pv-brand {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+  }
+  .pv-brand:hover {
+    color: var(--color-pv-sig-red);
+  }
+  .pv-brand:focus-visible {
+    outline: 2px solid var(--color-pv-sig-blue);
+    outline-offset: 4px;
+  }
+  .pv-brand-arrow {
+    display: none;
+    margin-right: 6px;
+  }
+  .pv-brand[data-back] .pv-brand-arrow {
+    display: inline-block;
   }
 </style>

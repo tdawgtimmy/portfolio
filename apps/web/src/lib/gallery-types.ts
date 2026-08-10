@@ -15,10 +15,10 @@ export interface GalleryProject {
 
 /**
  * A "selected screens" satellite — shorter than a full case study, so it
- * gets its own diamond node instead of a circle. Plain links, not part of
- * the in-place reveal a project node gets: `anchorId` (a `GalleryProject.id`)
- * draws a connecting line to the project it extends when one exists; unset,
- * it floats standalone.
+ * gets its own diamond node instead of a circle. Opens with the same
+ * in-place reveal as a project node, just onto a light surface instead of
+ * the dark hero. `anchorId` (a `GalleryProject.id`) draws a connecting line
+ * to the project it extends when one exists; unset, it floats standalone.
  */
 export interface GalleryScreensNode {
   id: string;
