@@ -24,12 +24,12 @@ const skillTags = [
 
     <section class="pv-about-hero">
       <div class="pv-eyebrow">// about</div>
-      <h1 class="pv-about-title">Design engineer, mostly. Product designer, always.</h1>
+      <h1 class="pv-about-title">Design engineer, end to end.</h1>
       <p class="pv-about-intro">
-        Fifteen years moving between design and engineering, usually on teams too small to separate
-        the two cleanly. I like products where the interesting problem is structural — how
-        information is organized, how a system stays legible as it grows — more than the interesting
-        problem being decorative.
+        Fifteen years moving between design and engineering, building the systems organizations use
+        to make decisions from data, usually without a hard line between the two roles. I like
+        products where the interesting problem is structural — how information is organized, how a
+        system stays legible as it grows — more than just being decorative.
       </p>
       <div class="pv-about-tags">
         {skillTags.map((s) => <div class="pv-about-tag">{s}</div>)}
@@ -67,7 +67,7 @@ const skillTags = [
           </div>
         </div>
         <div class="pv-cta-graph">
-          <svg class="pv-cta-svg" data-cta-svg viewBox="0 0 260 170" aria-hidden="true"></svg>
+          <svg class="pv-cta-svg" data-cta-svg viewBox="0 0 380 260" aria-hidden="true"></svg>
           <div class="pv-cta-company-layer" data-cta-company-layer></div>
         </div>
       </div>
@@ -90,6 +90,11 @@ const skillTags = [
     color: var(--color-pv-ink-on-dark);
     font-family: var(--font-sans);
     min-height: 100vh;
+    /* The graph overlay repositions and redraws nodes/lines every scroll
+       frame, which the browser's scroll-anchoring heuristic misreads as a
+       layout shift above the viewport — it "corrects" by yanking scrollTop
+       toward the anchored element, fighting the user's actual scroll. */
+    overflow-anchor: none;
   }
 
   .pv-eyebrow {
@@ -180,11 +185,10 @@ const skillTags = [
   }
 
   .pv-chapter {
-    min-height: 80vh;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 8vh 0 8vh 300px;
+    padding: 16vh 0 16vh 460px;
     border-top: 1px solid var(--color-pv-border-on-dark);
   }
   .pv-chapter-years {
@@ -264,8 +268,8 @@ const skillTags = [
   }
   .pv-cta-graph {
     position: relative;
-    width: 260px;
-    height: 170px;
+    width: 380px;
+    height: 260px;
     flex: none;
     opacity: var(--pv-cta-fade);
   }

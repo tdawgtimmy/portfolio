@@ -18,6 +18,11 @@ export function easeOutBack(x: number): number {
   return 1 + c3 * (x - 1) ** 3 + c1 * (x - 1) ** 2;
 }
 
+/** No-overshoot settle, used when a node hands off between two anchors. */
+export function easeOutCubic(x: number): number {
+  return 1 - (1 - x) ** 3;
+}
+
 /** A symmetric 0→1→0 bump over width `w` starting at `d`, used for a brief entrance pulse. */
 export function bump(d: number, w: number): number {
   return d >= 0 && d <= w ? Math.sin((d / w) * Math.PI) : 0;

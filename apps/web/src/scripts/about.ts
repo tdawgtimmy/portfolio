@@ -1,18 +1,24 @@
-import { bump, clamp, type DrawnLine, drawnLine, easeOutBack, hashString } from '~/lib/aboutMath';
+import {
+  bump,
+  clamp,
+  type DrawnLine,
+  drawnLine,
+  easeOutBack,
+  easeOutCubic,
+  hashString,
+} from '~/lib/aboutMath';
 import type { CareerChapter } from '~/lib/career';
 import { ForceGraph, type ForceLink, type ForceNode } from '~/lib/forceGraph';
 
-const SPINE_X = 140;
+const SPINE_X = 190;
 const ENTRY_SPAN = 0.8;
 const REVEAL_WINDOW = 0.4;
 const SKILL_LEAD = 0.35;
-const SKILL_SETTLE_FRAC = 0.72;
 
 interface SkillMeta {
   firstIdx: number;
   using: number[];
   offX: number;
-  offY: number;
   startDX: number;
   startDY: number;
 }
@@ -41,15 +47,24 @@ export function initAbout(root: HTMLElement, chapters: CareerChapter[]): void {
 
   const skillOrder: string[] = [];
   const skillMeta: Record<string, SkillMeta> = {};
+  // A skill's vertical fan offset is computed per-owner, from that owner's
+  // own skill list — not a single value carried from wherever the skill
+  // first appeared. Otherwise several skills pulled into the same company
+  // from different origins land on top of each other instead of fanning
+  // around that company's node.
+  const ownerOffY: Record<number, Record<string, number>> = {};
   chapters.forEach((c, i) => {
-    c.skills.forEach((s) => {
+    const slots = c.skills.length;
+    ownerOffY[i] = {};
+    c.skills.forEach((s, slotIdx) => {
+      const centered = slotIdx - (slots - 1) / 2;
+      ownerOffY[i]![s] = centered * 48;
       if (!skillMeta[s]) {
         const h = hashString(s);
         skillMeta[s] = {
           firstIdx: i,
           using: [],
-          offX: (h % 2 === 0 ? 1 : -1) * (40 + (Math.abs(h >> 3) % 90)),
-          offY: ((h >> 5) % 2 === 0 ? 1 : -1) * (Math.abs(h >> 7) % 50),
+          offX: (h % 2 === 0 ? 1 : -1) * (120 + (Math.abs(h >> 3) % 80)),
           startDX: ((h >> 9) % 2 === 0 ? 1 : -1) * (120 + (Math.abs(h >> 11) % 180)),
           startDY: ((h >> 13) % 2 === 0 ? 1 : -1) * (60 + (Math.abs(h >> 15) % 120)),
         };
@@ -189,6 +204,7 @@ export function initAbout(root: HTMLElement, chapters: CareerChapter[]): void {
         x: number;
         y: number;
         curOwner: number;
+        prevOwner: number | null;
         firstIdx: number;
         newProgress: number;
         grow: number;
@@ -222,7 +238,10 @@ export function initAbout(root: HTMLElement, chapters: CareerChapter[]): void {
         const factor = easeOutBack(newProgress);
         const decay = 1 - newProgress;
         x = SPINE_X + meta.offX * factor + meta.startDX * decay;
-        y = companyPos[curOwner]!.targetY + meta.offY * factor + meta.startDY * decay;
+        y =
+          companyPos[curOwner]!.targetY +
+          ownerOffY[curOwner]![name]! * factor +
+          meta.startDY * decay;
         opacity = newProgress;
       } else {
         const growSpan = 0.15;
@@ -230,15 +249,24 @@ export function initAbout(root: HTMLElement, chapters: CareerChapter[]): void {
         const localT = t! - base;
         grow = clamp(localT / growSpan, 0, 1);
         const pullP = clamp((localT - growSpan) / pullSpan, 0, 1);
-        const eased = easeOutBack(pullP);
-        const yOld = companyPos[prevOwner]!.targetY + meta.offY;
-        const yNew = companyPos[curOwner]!.targetY + meta.offY;
-        const yTarget = yOld + (yNew - yOld) * SKILL_SETTLE_FRAC;
+        // No overshoot here: a back-ease bounce on a node hopping between
+        // two anchors read as a stray "skip" mid-scroll.
+        const eased = easeOutCubic(pullP);
+        const yOld = companyPos[prevOwner]!.targetY + ownerOffY[prevOwner]![name]!;
+        const yNew = companyPos[curOwner]!.targetY + ownerOffY[curOwner]![name]!;
         x = SPINE_X + meta.offX;
-        y = yOld + (yTarget - yOld) * eased;
+        y = yOld + (yNew - yOld) * eased;
         opacity = 1;
       }
-      skillPosByName[name] = { x, y, curOwner, firstIdx: meta.firstIdx, newProgress, grow };
+      skillPosByName[name] = {
+        x,
+        y,
+        curOwner,
+        prevOwner,
+        firstIdx: meta.firstIdx,
+        newProgress,
+        grow,
+      };
       circleEl.setAttribute('cx', String(x));
       circleEl.setAttribute('cy', String(y));
       circleEl.style.opacity = String(opacity);
@@ -259,15 +287,26 @@ export function initAbout(root: HTMLElement, chapters: CareerChapter[]): void {
         }
         let line: DrawnLine;
         let opacity: number;
-        if (i === sp.firstIdx) {
-          line = drawnLine(sp.x, sp.y, cPos.x, cPos.y, 1);
-          opacity = 0.5 * sp.newProgress;
-        } else if (i === sp.curOwner) {
-          line = drawnLine(cPos.x, cPos.y, sp.x, sp.y, sp.grow);
-          opacity = 0.5 * sp.grow;
-        } else {
+        if (i === sp.curOwner) {
+          // The active edge: either the skill's original spawn-in (its
+          // first-ever owner), or the growing edge from wherever it just
+          // got pulled to.
+          if (i === sp.firstIdx) {
+            line = drawnLine(sp.x, sp.y, cPos.x, cPos.y, 1);
+            opacity = 0.5 * sp.newProgress;
+          } else {
+            line = drawnLine(cPos.x, cPos.y, sp.x, sp.y, sp.grow);
+            opacity = 0.5 * sp.grow;
+          }
+        } else if (i === sp.prevOwner) {
+          // The edge being handed off — fades out exactly as the new
+          // owner's edge grows in, so only one edge is ever visible.
           line = drawnLine(cPos.x, cPos.y, sp.x, sp.y, 1);
-          opacity = 0.5;
+          opacity = 0.5 * (1 - sp.grow);
+        } else {
+          // An older owner this skill has already moved on from.
+          el.style.opacity = '0';
+          return;
         }
         el.setAttribute('x1', String(line.x1));
         el.setAttribute('y1', String(line.y1));
@@ -307,15 +346,27 @@ export function initAbout(root: HTMLElement, chapters: CareerChapter[]): void {
   // --- Frozen duplicate graph in the CTA section: a real force layout,
   // ticked to convergence once and never touched again.
   if (ctaSvg && ctaCompanyLayer) {
-    const w = 260;
-    const h = 170;
+    const w = 380;
+    const h = 260;
+    // Seed with a small scatter, not one exact coincident point — with this
+    // many nodes, starting them all stacked at the center makes the first
+    // few ticks' repulsion direction arbitrary, which biased the whole
+    // layout into a near-straight diagonal chain instead of spreading.
+    // Hash-derived, not Math.random(): this graph is "frozen" (ticked once
+    // and never touched again), so a random seed meant reloading the page
+    // re-ran the whole simulation from a new starting point and could
+    // converge to a different, sometimes tangled, layout every time.
+    const seed = (id: string, axis: 'x' | 'y'): number => {
+      const h = hashString(`${id}:${axis}`);
+      return ((Math.abs(h) % 4000) / 100 - 20) * 1; // deterministic ±20
+    };
     const nodes: ForceNode[] = [
       ...chapters.map((c) => ({
         id: c.id,
         kind: 'project' as const,
         radius: 14,
-        x: w / 2,
-        y: h / 2,
+        x: w / 2 + seed(c.id, 'x'),
+        y: h / 2 + seed(c.id, 'y'),
         vx: 0,
         vy: 0,
       })),
@@ -323,8 +374,8 @@ export function initAbout(root: HTMLElement, chapters: CareerChapter[]): void {
         id: name,
         kind: 'skill' as const,
         radius: 6,
-        x: w / 2,
-        y: h / 2,
+        x: w / 2 + seed(name, 'x'),
+        y: h / 2 + seed(name, 'y'),
         vx: 0,
         vy: 0,
       })),
@@ -340,12 +391,13 @@ export function initAbout(root: HTMLElement, chapters: CareerChapter[]): void {
     const sim = new ForceGraph(nodes, links, {
       width: w,
       height: h,
-      chargeStrength: () => -65,
-      linkDistance: (a, b) => (a.kind === 'skill' || b.kind === 'skill' ? 26 : 44),
-      linkStrength: 0.65,
+      chargeStrength: () => -170,
+      linkDistance: (a, b) => (a.kind === 'skill' || b.kind === 'skill' ? 34 : 60),
+      linkStrength: 0.45,
       alphaDecay: 0.02,
     });
-    sim.warmUp(300);
+    sim.warmUp(500);
+    sim.clampToBounds(w, h);
 
     const byId = new Map(nodes.map((n) => [n.id, n]));
     links.forEach((link) => {
