@@ -17,16 +17,17 @@
  * case study and no project prose in this page's payload.
  */
 import PageFrame from '~/components/PageFrame.astro';
-import type { GalleryProject } from '~/lib/gallery-types';
+import type { GalleryProject, GalleryScreensNode } from '~/lib/gallery-types';
 // Imported here, unused by this component's own markup: it styles the view
 // injected at runtime, which by definition isn't present at build time.
 import '~/styles/project-view.css';
 
 interface Props {
   projects: GalleryProject[];
+  screens: GalleryScreensNode[];
 }
 
-const { projects } = Astro.props;
+const { projects, screens } = Astro.props;
 ---
 
 <div class="pv-gallery-root" data-pv-root>
@@ -52,6 +53,14 @@ const { projects } = Astro.props;
           </a>
         ))
       }
+      {
+        screens.map((s) => (
+          <a href={s.href} class="pv-screens-node" data-pv-screens-node={s.id}>
+            <span class="pv-screens-diamond" />
+            <span class="pv-screens-name">{s.name}</span>
+          </a>
+        ))
+      }
     </div>
   </div>
 
@@ -62,13 +71,15 @@ const { projects } = Astro.props;
 
 <script>
   import { initGallery } from '~/scripts/gallery';
-  import type { GalleryProject } from '~/lib/gallery-types';
+  import type { GalleryProject, GalleryScreensNode } from '~/lib/gallery-types';
 
   const root = document.querySelector<HTMLElement>('[data-pv-root]');
-  const dataEl = document.getElementById('pv-gallery-data');
-  if (root && dataEl?.textContent) {
-    const projects = JSON.parse(dataEl.textContent) as GalleryProject[];
-    initGallery(root, projects);
+  const projectsEl = document.getElementById('pv-gallery-data');
+  const screensEl = document.getElementById('pv-gallery-screens-data');
+  if (root && projectsEl?.textContent && screensEl?.textContent) {
+    const projects = JSON.parse(projectsEl.textContent) as GalleryProject[];
+    const screens = JSON.parse(screensEl.textContent) as GalleryScreensNode[];
+    initGallery(root, projects, screens);
   }
 </script>
 
@@ -77,6 +88,12 @@ const { projects } = Astro.props;
   type="application/json"
   id="pv-gallery-data"
   set:html={JSON.stringify(projects).replace(/</g, '\\u003c')}
+/>
+<script
+  is:inline
+  type="application/json"
+  id="pv-gallery-screens-data"
+  set:html={JSON.stringify(screens).replace(/</g, '\\u003c')}
 />
 
 <style>
@@ -202,6 +219,44 @@ const { projects } = Astro.props;
     letter-spacing: 0.04em;
     margin-top: 3px;
     white-space: nowrap;
+  }
+
+  .pv-screens-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .pv-nodes[data-laid-out] .pv-screens-node {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+  }
+  .pv-screens-node:focus-visible {
+    outline: 2px solid var(--color-pv-sig-blue);
+    outline-offset: 4px;
+  }
+  .pv-screens-diamond {
+    width: 16px;
+    height: 16px;
+    background: #40342c;
+    transform: rotate(45deg);
+    transition: transform 0.2s ease;
+  }
+  .pv-screens-node:hover .pv-screens-diamond,
+  .pv-screens-node:focus-visible .pv-screens-diamond {
+    transform: rotate(45deg) scale(1.15);
+  }
+  .pv-screens-name {
+    font-family: var(--font-label);
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    margin-top: 9px;
+    white-space: nowrap;
+    color: var(--color-pv-muted-on-light);
   }
 
   .pv-circle {

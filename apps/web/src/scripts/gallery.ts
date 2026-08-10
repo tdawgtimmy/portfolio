@@ -1,5 +1,5 @@
 import { ForceGraph, type ForceLink, type ForceNode } from '~/lib/forceGraph';
-import type { GalleryProject } from '~/lib/gallery-types';
+import type { GalleryProject, GalleryScreensNode } from '~/lib/gallery-types';
 
 const CIRCLE_MS = 620;
 const TRANSITION =
@@ -31,7 +31,11 @@ function loadProjectView(href: string): Promise<Element | null> {
   return pending;
 }
 
-export function initGallery(root: HTMLElement, projects: GalleryProject[]): void {
+export function initGallery(
+  root: HTMLElement,
+  projects: GalleryProject[],
+  screens: GalleryScreensNode[],
+): void {
   const svg = root.querySelector<SVGSVGElement>('[data-pv-svg]');
   const nodesLayer = root.querySelector<HTMLElement>('[data-pv-nodes]');
   const galleryLayer = root.querySelector<HTMLElement>('[data-pv-gallery]');
@@ -77,10 +81,22 @@ export function initGallery(root: HTMLElement, projects: GalleryProject[]): void
       vx: 0,
       vy: 0,
     })),
+    ...screens.map((s) => ({
+      id: s.id,
+      kind: 'screens' as const,
+      radius: 70,
+      x: width * 0.52 + (Math.random() - 0.5) * 200,
+      y: height * 0.5 + (Math.random() - 0.5) * 200,
+      vx: 0,
+      vy: 0,
+    })),
   ];
-  const forceLinks: ForceLink[] = projects.flatMap((p) =>
-    p.skills.map((s) => ({ source: p.id, target: s })),
-  );
+  const forceLinks: ForceLink[] = [
+    ...projects.flatMap((p) => p.skills.map((s) => ({ source: p.id, target: s }))),
+    ...screens
+      .filter((s) => s.anchorId)
+      .map((s) => ({ source: s.anchorId as string, target: s.id })),
+  ];
 
   const sim = new ForceGraph(forceNodes, forceLinks, {
     width,
@@ -98,6 +114,12 @@ export function initGallery(root: HTMLElement, projects: GalleryProject[]): void
   nodesLayer.querySelectorAll<HTMLElement>('[data-pv-node]').forEach((el) => {
     const id = el.dataset.pvNode;
     if (id) projectEls.set(id, el);
+  });
+
+  const screensEls = new Map<string, HTMLElement>();
+  nodesLayer.querySelectorAll<HTMLElement>('[data-pv-screens-node]').forEach((el) => {
+    const id = el.dataset.pvScreensNode;
+    if (id) screensEls.set(id, el);
   });
 
   const skillLineEls: SVGLineElement[] = [];
@@ -133,6 +155,13 @@ export function initGallery(root: HTMLElement, projects: GalleryProject[]): void
     projects.forEach((p) => {
       const node = nodeById.get(p.id);
       const el = projectEls.get(p.id);
+      if (!node || !el) return;
+      el.style.left = `${node.x}px`;
+      el.style.top = `${node.y}px`;
+    });
+    screens.forEach((s) => {
+      const node = nodeById.get(s.id);
+      const el = screensEls.get(s.id);
       if (!node || !el) return;
       el.style.left = `${node.x}px`;
       el.style.top = `${node.y}px`;

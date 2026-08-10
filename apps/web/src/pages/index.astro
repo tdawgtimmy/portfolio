@@ -3,8 +3,9 @@ import { getCollection } from 'astro:content';
 import Gallery from '~/components/Gallery.astro';
 import { site } from '~/config';
 import BareLayout from '~/layouts/BareLayout.astro';
-import type { GalleryProject } from '~/lib/gallery-types';
+import type { GalleryProject, GalleryScreensNode } from '~/lib/gallery-types';
 import { isSanityConfigured } from '~/lib/sanity/client';
+import { selectScreensProjects } from '~/lib/selectScreens';
 
 const entries = (await getCollection('projects')).sort(
   (a, b) =>
@@ -21,12 +22,23 @@ const projects: GalleryProject[] = entries.map(({ data }) => ({
   skills: data.skills,
   tagline: data.skills.slice(0, 2).join(' · '),
 }));
+
+// A screens set satellites off a project node only when its id happens to
+// match a published project's slug (a set can predate — or never get — a
+// full case study). Right now that's true for exactly one of the four.
+const projectIds = new Set(projects.map((p) => p.id));
+const screens: GalleryScreensNode[] = selectScreensProjects.map((sp) => ({
+  id: sp.id,
+  href: `/work/screens/${sp.id}/`,
+  name: sp.name,
+  anchorId: projectIds.has(sp.id) ? sp.id : undefined,
+}));
 ---
 
 <BareLayout title={site.name} description={site.description}>
   {
     projects.length > 0 ? (
-      <Gallery projects={projects} />
+      <Gallery projects={projects} screens={screens} />
     ) : (
       <div class="pv-empty">
         <h1>{site.name}</h1>

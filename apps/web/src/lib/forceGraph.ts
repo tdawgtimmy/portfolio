@@ -8,7 +8,7 @@
 
 export interface ForceNode {
   id: string;
-  kind: 'project' | 'skill';
+  kind: 'project' | 'skill' | 'screens';
   radius: number;
   x: number;
   y: number;
@@ -53,10 +53,17 @@ export class ForceGraph {
     this.links = links;
     this.centerX = options.width * (options.centerX ?? 0.5);
     this.centerY = options.height * (options.centerY ?? 0.5);
-    this.chargeStrength = options.chargeStrength ?? ((n) => (n.kind === 'project' ? -1050 : -160));
+    this.chargeStrength =
+      options.chargeStrength ??
+      ((n) => (n.kind === 'project' ? -1050 : n.kind === 'screens' ? -220 : -160));
     this.linkDistance =
       options.linkDistance ??
-      ((a, b) => (a.kind === 'project' || b.kind === 'project' ? 190 : 110));
+      ((a, b) =>
+        a.kind === 'screens' || b.kind === 'screens'
+          ? 130
+          : a.kind === 'project' || b.kind === 'project'
+            ? 190
+            : 110);
     this.linkStrength = options.linkStrength ?? 0.22;
     this.alphaDecay = options.alphaDecay ?? 0.03;
     this.velocityDecay = options.velocityDecay ?? 0.6;
@@ -81,8 +88,12 @@ export class ForceGraph {
         let dy = b.y - a.y;
         let distSq = dx * dx + dy * dy;
         if (distSq < 1) {
-          dx = (Math.random() - 0.5) * 0.1;
-          dy = (Math.random() - 0.5) * 0.1;
+          // Coincident points need a nudge to avoid a divide-by-zero, but it
+          // has to be deterministic — a random one here made a "frozen,
+          // ticked once" simulation re-converge differently on every reload.
+          const angle = ((i * 12.9898 + j * 78.233) % 1) * Math.PI * 2;
+          dx = Math.cos(angle) * 0.1;
+          dy = Math.sin(angle) * 0.1;
           distSq = dx * dx + dy * dy;
         }
         const dist = Math.sqrt(distSq);
@@ -160,6 +171,20 @@ export class ForceGraph {
   warmUp(n: number): void {
     for (let i = 0; i < n; i++) {
       if (!this.tick()) break;
+    }
+  }
+
+  /**
+   * Hard-clamps every node inside [0,width]x[0,height]. The spring/charge
+   * balance is tuned by hand for a given node count; if that count grows
+   * (more career entries, more skills) the layout can settle stretched
+   * past its intended box instead of shrinking to fit. This is the backstop
+   * that keeps it visually contained regardless.
+   */
+  clampToBounds(width: number, height: number): void {
+    for (const node of this.nodes) {
+      node.x = Math.min(width - node.radius, Math.max(node.radius, node.x));
+      node.y = Math.min(height - node.radius, Math.max(node.radius, node.y));
     }
   }
 }

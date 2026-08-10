@@ -12,3 +12,17 @@ export interface GalleryProject {
   skills: string[];
   tagline: string;
 }
+
+/**
+ * A "selected screens" satellite — shorter than a full case study, so it
+ * gets its own diamond node instead of a circle. Plain links, not part of
+ * the in-place reveal a project node gets: `anchorId` (a `GalleryProject.id`)
+ * draws a connecting line to the project it extends when one exists; unset,
+ * it floats standalone.
+ */
+export interface GalleryScreensNode {
+  id: string;
+  href: string;
+  name: string;
+  anchorId?: string;
+}
