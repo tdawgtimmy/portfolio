@@ -747,6 +747,16 @@ a.pv-outcome:hover::after {
 .pv-fold-row .pv-case-toggle {
   margin-top: 0;
 }
+/* Static links (e.g. "view product screens", "original demo", "view
+   storybook") read as secondary next to the primary "tell me more" toggle
+   — same treatment as the secondary CTA on the About page. */
+.pv-fold-links .pv-case-toggle {
+  color: var(--color-pv-muted-on-dark);
+  border-color: var(--color-pv-border-on-dark);
+}
+.pv-fold-links .pv-case-toggle:hover {
+  background: color-mix(in srgb, var(--color-pv-muted-on-dark) 12%, transparent);
+}
 
 /* Lifted by default because the gallery mounts this on the dark fold; inked
    where the same control appears on the light case surface. */
