@@ -45,6 +45,8 @@ describe('projectSchema', () => {
     stack: [],
     featured: false,
     order: 0,
+    heroBlank: false,
+    links: [],
     screenshots: [],
     body: [],
     publishedAt: '2024-06-01T00:00:00Z',

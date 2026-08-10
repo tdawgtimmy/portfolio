@@ -92,32 +92,6 @@ const dwdShare: ScreenImage = {
   aspectRatio: 594 / 783,
 };
 
-const tnOverview: ScreenImage = {
-  assetId: 'image-5da9fef8aefa833fab0fa9c83576025cbb0fbb6a-2400x2472-png',
-  alt: 'Enterprise overview with current and future headcount by role category',
-  aspectRatio: 2400 / 2472,
-};
-const tnImpact: ScreenImage = {
-  assetId: 'image-36c541de3e058787b8fe95b99a26cc648d9ae4b4-2400x2083-png',
-  alt: 'Impact analysis bubble chart sized by capacity unlocked',
-  aspectRatio: 2400 / 2083,
-};
-const tnSankey: ScreenImage = {
-  assetId: 'image-889cf5dd37ee881028840c5c08784ed35127e631-2400x1757-png',
-  alt: 'Legacy-to-target role flow diagram',
-  aspectRatio: 2400 / 1757,
-};
-const tnSkills: ScreenImage = {
-  assetId: 'image-4c4fbaf1c6c27247ad8908bd1f99b0d026fad3a9-2400x887-png',
-  alt: 'Skills transition map from current to future skills',
-  aspectRatio: 2400 / 887,
-};
-const tnTasks: ScreenImage = {
-  assetId: 'image-78b0bcb1e9fccd3f3fcda756b332faf367c9bc73-2400x1062-png',
-  alt: 'Task-level table with predicted work mode and rationale',
-  aspectRatio: 2400 / 1062,
-};
-
 const wOverview: ScreenImage = {
   assetId: 'image-1009e98c17f446464d5f2decc9399ab32a35a26d-2160x1514-png',
   alt: 'Overview of book of business against available opportunity',
@@ -161,7 +135,7 @@ export const selectScreensProjects: ScreensProject[] = [
   {
     id: 'agentic-financial-planning',
     num: '01',
-    total: '04',
+    total: '03',
     name: 'Agentic Financial Planning Platform',
     meta: 'Global Consumer Goods Brand · Lead Designer · 2025–2026',
     skills: [],
@@ -233,7 +207,7 @@ export const selectScreensProjects: ScreensProject[] = [
   {
     id: 'dialog-for-data',
     num: '02',
-    total: '04',
+    total: '03',
     name: 'Dialog for Data',
     meta: 'Accenture · Solo Designer · 2024 · Concept and Workshop Demo',
     skills: [
@@ -288,71 +262,9 @@ export const selectScreensProjects: ScreensProject[] = [
     ],
   },
   {
-    id: 'talent-navigator',
-    num: '03',
-    total: '04',
-    name: 'Talent Navigator',
-    meta: 'Accenture · Lead Designer · 2025 – present',
-    skills: [
-      'Data Visualization',
-      'Information Architecture',
-      'Coordinated Views',
-      'Design Systems',
-      'Component Architecture',
-    ],
-    intro: [
-      'Talent Navigator estimates how AI changes the shape of a workforce: which tasks move, which skills to keep, build, or retire, and what capacity that frees. The screens here tell a data-driven story intended to precede tools to act on the analysis. Every element of that story is a model judgment that needs to be defensible.',
-      'There is no AI assistant in the product today, and one would be welcome. However, the constraint we set was to answer as much as possible through good data visualization principles, so conversation would not become the workaround for things the screen should already show and facilitate.',
-    ],
-    blocks: [
-      {
-        type: 'screen',
-        title: 'Enterprise Overview',
-        caption:
-          'The entry point. Current and future headcount are shown at the org level before anything else, broken into role categories each carrying their own capacity-unlocked figure — Customer Service, IT Operations, Finance & Accounting, and so on. A reader gets the shape of the whole transformation before opening a single role, following the visual information-seeking mantra "Overview first, zoom and filter, then details on demand."',
-        footnote:
-          'Ben Shneiderman, "The Eyes Have It: A Task by Data Type Taxonomy for Information Visualizations," in Proceedings of the IEEE Symposium on Visual Languages (Washington, DC: IEEE Computer Society Press, 1996), 336–343.',
-        images: [tnOverview],
-      },
-      {
-        type: 'screen',
-        title: 'Impact analysis',
-        caption:
-          'Roles are sized and placed by capacity unlocked against headcount to direct users to where the change is biggest instead of the top of an alphabetical list. A simple AI narrative summarizes what the charts show, with brushing and linking active between the summary, category ranking, and bubble chart to keep users oriented across the representations.',
-        images: [tnImpact],
-      },
-      {
-        type: 'screen',
-        title: 'Legacy to target',
-        caption:
-          'Roles do not map one to one. Ten budget analysts become six budget analysts, one budgetary control architect, and unlocked capacity, and the flow shows where each part went. A headline percentage would have hidden the fact that the transformation splits rather than shrinks.',
-        images: [tnSankey],
-      },
-      {
-        type: 'screen',
-        title: 'Skills transition',
-        caption:
-          'Budget planning becomes strategic planning, variance analysis becomes scenario modeling, forecasting becomes predictive analytics. Placed against the role flow above it, this is the same change viewed from the perspective of the person living through it rather than the org chart.',
-        images: [tnSkills],
-      },
-      {
-        type: 'screen',
-        title: 'Task table',
-        caption:
-          'Each task carries its current skills, the work mode predicted for it, and the reason for that prediction. Nobody has to know to ask for the reasoning.',
-        images: [tnTasks],
-      },
-      {
-        type: 'note',
-        label: 'BUILD NOTE',
-        text: 'This design uses variables and tokens to support both light and dark modes in Figma and development.',
-      },
-    ],
-  },
-  {
     id: 'wealth-advisor',
-    num: '04',
-    total: '04',
+    num: '03',
+    total: '03',
     name: 'Wealth Advisor Platform',
     meta: 'Financial Services · Solo Designer · 2022',
     skills: [
