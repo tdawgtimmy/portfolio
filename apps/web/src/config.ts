@@ -8,7 +8,7 @@ export const site = {
   // empty string in CI, which `??` would happily accept as the site URL.
   url: import.meta.env.PUBLIC_SITE_URL || 'https://tmajor.design',
   locale: 'en',
-  email: 't.major86@gmail.com',
+  email: 'tim@tmajor.design',
 } as const;
 
 // The bespoke pages (Gallery at "/", About, Contact) draw their own
@@ -24,5 +24,5 @@ export const nav = [
 
 export const socials = [
   { href: 'https://github.com/tdawgtimmy', label: 'GitHub' },
-  { href: 'https://linkedin.com/in/t-major-vis', label: 'LinkedIn' },
+  { href: 'https://www.linkedin.com/in/t-major-vis/', label: 'LinkedIn' },
 ] as const;
