@@ -36,20 +36,26 @@ export const project = defineType({
       validation: (rule) => rule.required().max(200),
     }),
     defineField({
-      name: 'challenge',
-      title: 'Design challenge',
-      type: 'text',
-      rows: 3,
+      name: 'atAGlance',
+      title: 'At a glance',
+      type: 'atAGlance',
       group: 'content',
       description:
-        'One or two sentences framing the problem. Shown on the fold, between the hero and the case study.',
-      validation: (rule) => rule.required().max(320),
+        'The fold between the hero and the case study. See the type’s own notes — the shape is deliberate.',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'client',
+      type: 'string',
+      group: 'content',
+      description: 'Who it was for, e.g. "Accenture × Fortune". Shown in the byline.',
     }),
     defineField({
       name: 'role',
       type: 'string',
       group: 'content',
-      description: 'What you did, e.g. "Lead engineer" or "Design and front end".',
+      description:
+        'Short role for the byline, e.g. "Design Lead". The fuller breakdown lives in At a glance → Role.',
       validation: (rule) => rule.required(),
     }),
     defineField({
@@ -90,19 +96,32 @@ export const project = defineType({
       options: { layout: 'tags' },
     }),
     defineField({
+      name: 'lede',
+      title: 'Case study lede',
+      type: 'text',
+      rows: 3,
+      group: 'content',
+      description:
+        'The opening statement of the case study, set large. The tension the project lived in, in one or two sentences.',
+      validation: (rule) => rule.max(400),
+    }),
+    defineField({
       name: 'body',
       title: 'Case study',
       type: 'array',
       group: 'content',
+      description:
+        'The long-form narrative. "Section" headings are the — marked movements of the story; "Problem" blocks are the numbered problems inside them.',
       of: [
         defineArrayMember({
           type: 'block',
           styles: [
             { title: 'Normal', value: 'normal' },
-            { title: 'Heading', value: 'h2' },
-            { title: 'Subheading', value: 'h3' },
+            { title: 'Section', value: 'h2' },
+            { title: 'Label', value: 'h3' },
             { title: 'Quote', value: 'blockquote' },
           ],
+          lists: [{ title: 'Bullet', value: 'bullet' }],
           marks: {
             annotations: [
               {
@@ -121,6 +140,9 @@ export const project = defineType({
             ],
           },
         }),
+        defineArrayMember({ type: 'caseStudyProblem' }),
+        defineArrayMember({ type: 'caseStudyFigure' }),
+        defineArrayMember({ type: 'caseStudyNote' }),
         defineArrayMember({ type: 'richImage', name: 'image' }),
       ],
     }),

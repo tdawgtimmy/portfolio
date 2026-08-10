@@ -1,0 +1,33 @@
+---
+import { PortableText } from 'astro-portabletext';
+import Figure from '~/components/caseStudy/Figure.astro';
+import Note from '~/components/caseStudy/Note.astro';
+import Problem from '~/components/caseStudy/Problem.astro';
+import PortableImage from '~/components/PortableImage.astro';
+
+/**
+ * The long-form case study narrative. Unlike the site's generic
+ * `PortableText.astro` (which wraps prose in Tailwind's typography plugin),
+ * this renders into the case study's own type scale from project-view.css,
+ * and knows the three structural block types a case study uses.
+ */
+interface Props {
+  value: unknown[];
+}
+
+const { value } = Astro.props;
+---
+
+<div class="pv-case-body">
+  <PortableText
+    value={value as never}
+    components={{
+      type: {
+        caseStudyProblem: Problem,
+        caseStudyFigure: Figure,
+        caseStudyNote: Note,
+        image: PortableImage,
+      },
+    }}
+  />
+</div>

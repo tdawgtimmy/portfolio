@@ -1,0 +1,610 @@
+/**
+ * The project view: hero → At a Glance fold → seam → case study.
+ *
+ * Deliberately a plain CSS file rather than a scoped <style> in
+ * ProjectView.astro. The gallery opens a project by fetching that project's
+ * real page and injecting its markup, so the same rules have to apply on the
+ * home page (where the component never renders server-side) and on
+ * /work/<slug>/ (where it does). Astro's scoped styles would only ship with
+ * the latter. Both pages import this file.
+ *
+ * Colour rules, from the design handoff — worth not breaking:
+ *   · The hero and fold are two *different* constant darks, never the same.
+ *   · A project's accent is a per-project variable (--pv-accent) used for
+ *     marks and rules; it never becomes a page background.
+ *   · Blue and gold are fixed identity marks with fixed jobs (blue = a
+ *     structural label, gold = the recognition/award line) and do not vary
+ *     per project.
+ */
+
+.pv-view {
+  --pv-accent: var(--color-pv-sig-blue);
+
+  /* A project's accent is chosen to identify it, not to be legible as body
+     text on every surface it appears on — at full strength all three current
+     accents fail WCAG AA against the light case surface, and the violet one
+     fails against the fold too. So the raw accent is used only for *marks*
+     (rules, borders, bullets, frame corners), and text takes one of these
+     two derivations, which are the same hue pushed far enough to clear 4.5:1
+     on the surface it sits on. CI's axe pass enforces this. */
+  --pv-accent-ink: color-mix(in srgb, var(--pv-accent) 65%, #101208);
+  --pv-accent-lift: color-mix(in srgb, var(--pv-accent) 85%, #ffffff);
+
+  font-family: var(--font-sans);
+  background: var(--color-pv-hero-bg);
+}
+
+/* ---------------------------------------------------------------- hero -- */
+
+.pv-hero {
+  min-height: 100vh;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 14vh 8vw 12vh;
+  background: var(--color-pv-hero-bg);
+  position: relative;
+}
+
+.pv-hero-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 6vw;
+  align-items: center;
+  width: 100%;
+}
+
+.pv-eyebrow {
+  font-family: var(--font-label);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 1.25rem;
+  color: var(--pv-accent-lift);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pv-eyebrow::before {
+  content: '';
+  width: 24px;
+  height: 2px;
+  background: var(--pv-accent);
+  flex: none;
+}
+
+.pv-hero-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(36px, 5.2vw, 76px);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  color: var(--color-pv-ink-on-dark);
+  margin: 0;
+}
+.pv-hero-title em {
+  font-style: normal;
+  color: var(--pv-accent-lift);
+}
+
+.pv-hero-summary {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--color-pv-muted-on-dark);
+  max-width: 46ch;
+  margin-top: 1.5rem;
+}
+
+.pv-byline {
+  font-family: var(--font-label);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--color-pv-muted-on-dark);
+  margin-top: 1.25rem;
+}
+
+.pv-tags {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 1.75rem;
+}
+.pv-tag {
+  font-family: var(--font-label);
+  font-size: 11px;
+  color: var(--color-pv-muted-on-dark);
+  padding: 6px 14px 6px 0;
+  border-right: 1px solid var(--color-pv-border-on-dark);
+  margin-right: 14px;
+  text-transform: lowercase;
+}
+.pv-tag:last-child {
+  border-right: 0;
+  margin-right: 0;
+}
+
+.pv-scroll-hint {
+  position: absolute;
+  bottom: 6vh;
+  left: 8vw;
+  font-family: var(--font-label);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--pv-accent-lift);
+}
+
+/* -------------------------------------------------- at a glance (fold) -- */
+
+/* A distinct, slightly lighter dark from the hero — not the same value
+   reused. The light surface arrives later, at the seam.
+
+   Deliberately *not* a snap point. The handoff records that `mandatory`
+   snapping trapped scroll at the fold; with the fold grown from one
+   paragraph into the full At a Glance section, `proximity` reproduced the
+   same fault — scrolling toward the case study lands within the fold's
+   snap threshold and gets pulled back, so the control below it could not be
+   reached at all. The hero stays the one snap point, which is the part that
+   wanted snapping anyway. */
+.pv-fold {
+  background: var(--color-pv-fold-bg);
+  border-top: 1px solid var(--color-pv-border-on-dark);
+  padding: 12vh 8vw;
+}
+
+.pv-fold-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.pv-label {
+  font-family: var(--font-label);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-pv-sig-blue);
+  margin-bottom: 1rem;
+}
+
+.pv-challenge {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(22px, 2.6vw, 32px);
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+  color: var(--color-pv-ink-on-dark);
+  max-width: 40ch;
+  margin: 0;
+  padding-left: 20px;
+  border-left: 2px solid var(--pv-accent);
+}
+
+.pv-challenge-context {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--color-pv-muted-on-dark);
+  max-width: 62ch;
+  margin: 1.5rem 0 0 22px;
+}
+
+.pv-glance-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4vw;
+  margin-top: 4rem;
+}
+
+.pv-bullets {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pv-bullets li {
+  position: relative;
+  padding-left: 20px;
+  margin-bottom: 0.85rem;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--color-pv-ink-on-dark);
+  max-width: 46ch;
+}
+.pv-bullets li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 6px;
+  height: 6px;
+  background: var(--pv-accent);
+}
+
+.pv-outcomes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pv-outcome {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--color-pv-ink-on-dark);
+  border: 1px solid var(--color-pv-border-on-dark);
+  background: rgba(255, 255, 255, 0.02);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pv-outcome::before {
+  content: '✓';
+  color: var(--pv-accent-lift);
+}
+/* Gold is the recognition mark and only ever means an award. */
+.pv-outcome[data-kind='star']::before {
+  content: '★';
+  color: var(--color-pv-sig-gold);
+}
+.pv-outcome[data-kind='star'] {
+  border-color: color-mix(in srgb, var(--color-pv-sig-gold) 45%, transparent);
+}
+.pv-outcome[data-kind='status']::before {
+  content: '●';
+  font-size: 9px;
+}
+
+.pv-why {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-style: italic;
+  font-size: clamp(18px, 2vw, 24px);
+  line-height: 1.45;
+  color: var(--pv-accent-lift);
+  max-width: 52ch;
+  margin: 0;
+}
+
+.pv-glance-block {
+  margin-top: 3.5rem;
+}
+
+/* -------------------------------------------------------------- seam -- */
+
+/* The handoff's "seam": the one place the surface turns from the dark
+   product world to the light reading surface. Gradient plus a dashed rule,
+   so the change reads as intentional rather than as a section that failed
+   to inherit a background. */
+.pv-seam {
+  background: linear-gradient(to bottom, var(--color-pv-fold-bg), var(--color-pv-cs-bg));
+  padding: 64px 8vw 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.pv-seam-rule {
+  flex: 1;
+  height: 0;
+  border-top: 1px dashed rgba(32, 36, 31, 0.28);
+}
+.pv-seam-label {
+  font-family: var(--font-label);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--color-pv-muted-on-light);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* -------------------------------------------------------- case study -- */
+
+.pv-case {
+  background: var(--color-pv-cs-bg);
+  color: var(--color-pv-ink-on-light);
+  padding: 6vh 8vw 14vh;
+}
+
+.pv-case-inner {
+  max-width: 72ch;
+  margin: 0 auto;
+}
+
+.pv-lede {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(22px, 2.8vw, 34px);
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--color-pv-ink-on-light);
+  margin: 0 0 3.5rem;
+}
+.pv-lede em {
+  font-style: italic;
+  color: var(--pv-accent-ink);
+}
+
+.pv-case-body > * + * {
+  margin-top: 1.4rem;
+}
+
+.pv-case-body p {
+  font-size: 17px;
+  line-height: 1.75;
+  color: #333630;
+  margin: 0;
+}
+
+.pv-case-body h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 19px;
+  letter-spacing: 0.01em;
+  color: var(--color-pv-ink-on-light);
+  margin: 3.5rem 0 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pv-case-body h2::before {
+  content: '';
+  width: 18px;
+  height: 2px;
+  background: var(--pv-accent);
+  flex: none;
+}
+
+.pv-case-body h3 {
+  font-family: var(--font-label);
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-pv-sig-blue-ink);
+  margin: 2.5rem 0 0;
+}
+
+.pv-case-body blockquote {
+  margin: 0;
+  padding-left: 20px;
+  border-left: 2px solid var(--color-pv-cs-border);
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--color-pv-muted-on-light);
+}
+
+.pv-case-body ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+.pv-case-body li {
+  font-size: 17px;
+  line-height: 1.7;
+  color: #333630;
+  margin-bottom: 0.4rem;
+}
+
+.pv-case-body a {
+  color: var(--pv-accent-ink);
+  border-bottom: 1px solid currentColor;
+  text-decoration: none;
+}
+
+/* A numbered problem. The number carries the accent; the statement is set
+   apart because it is the thing the following prose answers. */
+.pv-problem {
+  margin-top: 4rem;
+}
+.pv-problem-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.pv-problem-number {
+  font-family: var(--font-label);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--pv-accent-ink);
+}
+.pv-problem-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 20px;
+  letter-spacing: -0.005em;
+  color: var(--color-pv-ink-on-light);
+  margin: 0;
+}
+.pv-problem-statement {
+  margin: 1.1rem 0 0;
+  padding-left: 20px;
+  border-left: 2px solid var(--pv-accent);
+  font-size: 17px;
+  line-height: 1.6;
+  font-weight: 600;
+  color: var(--color-pv-ink-on-light);
+}
+
+.pv-figure {
+  margin: 2.5rem 0 0;
+}
+.pv-figure-label {
+  font-family: var(--font-label);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-pv-muted-on-light);
+  margin-bottom: 10px;
+}
+.pv-figure-frame {
+  position: relative;
+  padding: 12px;
+}
+.pv-figure-corner {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 0 solid var(--pv-accent);
+}
+.pv-figure-corner[data-c='tl'] {
+  top: 0;
+  left: 0;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+.pv-figure-corner[data-c='tr'] {
+  top: 0;
+  right: 0;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+.pv-figure-corner[data-c='bl'] {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+.pv-figure-corner[data-c='br'] {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+.pv-figure-inner {
+  background: var(--color-pv-cs-surface);
+  border: 1px solid var(--color-pv-cs-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.pv-figure-inner img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pv-figure-placeholder {
+  font-family: var(--font-label);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--color-pv-muted-on-light);
+  text-align: center;
+  padding: 1rem;
+}
+.pv-figure-caption {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-pv-muted-on-light);
+  margin: 12px 0 0;
+}
+
+.pv-note {
+  margin: 2.5rem 0 0;
+  padding: 20px 22px;
+  border-left: 2px solid var(--color-pv-sig-gold);
+  background: rgba(185, 139, 61, 0.06);
+}
+.pv-note-kind {
+  font-family: var(--font-label);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-pv-sig-gold-ink);
+  margin-bottom: 8px;
+}
+.pv-note-text {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--color-pv-muted-on-light);
+  margin: 0;
+}
+
+/* ------------------------------------------------------ case-study toggle -- */
+
+/* "Back to all projects". A real link on the standalone page, a button the
+   gallery renders over an injected view — one rule for both. */
+.pv-back {
+  position: fixed;
+  top: 58px;
+  left: 6vw;
+  z-index: 31;
+  font-family: var(--font-label);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--color-pv-muted-on-dark);
+  text-decoration: none;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.pv-back:hover {
+  color: var(--color-pv-ink-on-dark);
+}
+
+/* The slot the gallery mounts its "tell me more" control into. Empty, and
+   therefore invisible, on the standalone page. */
+.pv-fold-actions:not(:empty) {
+  background: var(--color-pv-fold-bg);
+  padding: 0 8vw 12vh;
+}
+
+/* Lifted by default because the gallery mounts this on the dark fold; inked
+   where the same control appears on the light case surface. */
+.pv-case-toggle {
+  display: inline-block;
+  font-family: var(--font-label);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--pv-accent-lift);
+  background: transparent;
+  border: 1px solid var(--pv-accent);
+  padding: 12px 20px;
+  cursor: pointer;
+  margin-top: 3rem;
+}
+.pv-case .pv-case-toggle {
+  color: var(--pv-accent-ink);
+}
+.pv-case-toggle:hover {
+  background: color-mix(in srgb, var(--pv-accent) 12%, transparent);
+}
+
+/* Collapsing via an intrinsic grid track: no measured pixel height, so a
+   case study can be any length. */
+.pv-collapse {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.5s ease;
+}
+.pv-collapse[data-collapsed='true'] {
+  grid-template-rows: 0fr;
+}
+.pv-collapse > * {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ----------------------------------------------------------- responsive -- */
+
+@media (max-width: 900px) {
+  .pv-hero-grid,
+  .pv-glance-cols {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+  .pv-hero {
+    padding-top: 16vh;
+  }
+  .pv-case {
+    padding-left: 6vw;
+    padding-right: 6vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-collapse {
+    transition: none;
+  }
+}

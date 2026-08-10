@@ -1,0 +1,20 @@
+---
+import { z } from 'astro/zod';
+
+/** A numbered problem inside a case study. Styling lives in project-view.css. */
+const schema = z.object({
+  number: z.string(),
+  title: z.string(),
+  statement: z.string().nullish(),
+});
+
+const node = schema.parse(Astro.props.node);
+---
+
+<div class="pv-problem">
+  <div class="pv-problem-head">
+    <span class="pv-problem-number">{node.number}</span>
+    <h3 class="pv-problem-title">{node.title}</h3>
+  </div>
+  {node.statement && <p class="pv-problem-statement">{node.statement}</p>}
+</div>

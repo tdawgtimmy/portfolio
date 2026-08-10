@@ -11,11 +11,16 @@
  * Project nodes are real `<a href="/work/{slug}/">` elements: with JS
  * disabled (or on a slow connection before hydration), they're plain links
  * to the static, fully server-rendered case study at that URL. The
- * animation and in-page reveal are a progressive enhancement on top of
- * that, not a replacement for it.
+ * animation and in-place reveal are a progressive enhancement on top of
+ * that, not a replacement for it — opening a node *fetches that same page*
+ * and lifts its view element out, so there is exactly one rendering of a
+ * case study and no project prose in this page's payload.
  */
 import PageFrame from '~/components/PageFrame.astro';
 import type { GalleryProject } from '~/lib/gallery-types';
+// Imported here, unused by this component's own markup: it styles the view
+// injected at runtime, which by definition isn't present at build time.
+import '~/styles/project-view.css';
 
 interface Props {
   projects: GalleryProject[];
@@ -30,7 +35,9 @@ const { projects } = Astro.props;
   <div class="pv-gallery" data-pv-gallery>
     <h1 class="pv-gallery-heading">Selected work</h1>
     <p class="pv-gallery-sub">
-      Five projects, connected by the skills they share. Click one to open it.
+      {projects.length}
+      {projects.length === 1 ? ' project' : ' projects'}, connected by the skills they share. Click
+      one to open it.
     </p>
     <svg class="pv-gallery-svg" data-pv-svg aria-hidden="true"></svg>
     <div class="pv-nodes" data-pv-nodes>
@@ -117,17 +124,30 @@ const { projects } = Astro.props;
     z-index: 1;
   }
 
+  /* Without the graph script there are no computed coordinates, so the
+     default is a plain centred row of links — a usable index. The script
+     sets `data-laid-out` once it has positions, which switches the nodes to
+     absolute placement. Defaulting to absolute instead would stack every
+     node in the top-left corner for anyone whose JS hasn't run. */
   .pv-nodes {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
+    gap: 4vw 6vw;
+    padding: 22vh 8vw 12vh;
+  }
+  .pv-nodes[data-laid-out] {
+    display: block;
+    padding: 0;
     opacity: 0;
     transition: opacity 0.3s ease;
   }
 
   .pv-node {
-    position: absolute;
-    top: 0;
-    left: 0;
-    transform: translate(-50%, -50%);
-    z-index: 2;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -135,6 +155,13 @@ const { projects } = Astro.props;
     user-select: none;
     text-decoration: none;
     border-radius: 8px;
+  }
+  .pv-nodes[data-laid-out] .pv-node {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform: translate(-50%, -50%);
+    z-index: 2;
   }
   .pv-node:focus-visible {
     outline: 2px solid var(--color-pv-sig-blue);
@@ -214,228 +241,6 @@ const { projects } = Astro.props;
   @media (prefers-reduced-motion: reduce) {
     .pv-circle {
       transition: none !important;
-    }
-  }
-</style>
-
-<style is:global>
-  /* Global: built by the client script for the in-page project view, so it
-     can't rely on Astro's per-component scoping. */
-  .pv-back-btn {
-    position: fixed;
-    top: 58px;
-    left: 6vw;
-    z-index: 31;
-    font-family: var(--font-label);
-    font-size: 11px;
-    color: var(--color-pv-muted-on-dark);
-    letter-spacing: 0.06em;
-    cursor: pointer;
-    background: none;
-    border: none;
-    padding: 0;
-  }
-  .pv-back-btn:hover {
-    color: var(--color-pv-ink-on-dark);
-  }
-
-  .pv-hero-section {
-    min-height: 100vh;
-    scroll-snap-align: start;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    padding: 0 8vw;
-    background: var(--color-pv-hero-bg);
-    position: relative;
-  }
-  .pv-hero-grid {
-    display: grid;
-    grid-template-columns: 1.1fr 0.9fr;
-    gap: 6vw;
-    align-items: center;
-    width: 100%;
-  }
-  .pv-hero-eyebrow {
-    font-family: var(--font-label);
-    font-size: 12px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    margin-bottom: 1.25rem;
-  }
-  .pv-hero-title {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: clamp(36px, 5.2vw, 76px);
-    line-height: 0.98;
-    letter-spacing: -0.02em;
-    color: var(--color-pv-ink-on-dark);
-    margin: 0;
-  }
-  .pv-hero-desc {
-    font-size: 16px;
-    line-height: 1.6;
-    color: var(--color-pv-muted-on-dark);
-    max-width: 46ch;
-    margin-top: 1.5rem;
-  }
-  .pv-hero-tags {
-    display: flex;
-    gap: 0;
-    margin-top: 1.75rem;
-    flex-wrap: wrap;
-  }
-  .pv-hero-tag {
-    font-family: var(--font-label);
-    font-size: 11px;
-    color: var(--color-pv-muted-on-dark);
-    padding: 6px 14px 6px 0;
-    border-right: 1px solid var(--color-pv-border-on-dark);
-    margin-right: 14px;
-  }
-  .pv-hero-scroll-hint {
-    position: absolute;
-    bottom: 8vh;
-    left: 8vw;
-    font-family: var(--font-label);
-    font-size: 11px;
-    letter-spacing: 0.08em;
-  }
-
-  .pv-fold-section {
-    min-height: 100vh;
-    scroll-snap-align: start;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    padding: 0 8vw;
-    background: var(--color-pv-fold-bg);
-    border-top: 1px solid var(--color-pv-border-on-dark);
-  }
-  .pv-fold-eyebrow {
-    font-family: var(--font-label);
-    font-size: 11px;
-    color: var(--color-pv-sig-blue);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    margin-bottom: 1.5rem;
-  }
-  .pv-fold-text {
-    font-size: 17px;
-    line-height: 1.7;
-    color: var(--color-pv-ink-on-dark);
-    max-width: 56ch;
-    margin-bottom: 1.25rem;
-  }
-  .pv-case-toggle {
-    margin-top: 0.5rem;
-    font-family: var(--font-label);
-    font-size: 12px;
-    letter-spacing: 0.06em;
-    background: transparent;
-    border: 1px solid;
-    padding: 12px 20px;
-    cursor: pointer;
-    text-transform: uppercase;
-  }
-
-  .pv-divider {
-    height: 0;
-    overflow: hidden;
-    background: var(--color-pv-cs-bg);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    transition: height 0.4s ease;
-  }
-  .pv-divider[data-open='true'] {
-    height: 64px;
-  }
-  .pv-divider-rule {
-    flex: 1;
-    max-width: 35vw;
-    height: 0;
-    border-top: 1px dashed rgba(32, 36, 31, 0.15);
-  }
-  .pv-divider-label {
-    font-family: var(--font-label);
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    color: var(--color-pv-muted-on-light);
-    text-transform: uppercase;
-    white-space: nowrap;
-    padding: 0 12px;
-  }
-
-  /* The scrollHeight-cap problem from the prototype, solved without JS
-     measurement: an intrinsic-size grid track collapses to 0fr and expands
-     to 1fr, so the case study can be any length without a guessed max-height. */
-  .pv-case-collapse {
-    display: grid;
-    grid-template-rows: 0fr;
-    background: var(--color-pv-cs-bg);
-    transition: grid-template-rows 0.5s ease;
-  }
-  .pv-case-collapse[data-open='true'] {
-    grid-template-rows: 1fr;
-  }
-  .pv-case-inner {
-    overflow: hidden;
-    min-height: 0;
-  }
-  .pv-case-content {
-    padding: 8vh 8vw;
-    max-width: 960px;
-    margin: 0 auto;
-  }
-  .pv-case-meta {
-    display: flex;
-    gap: 24px;
-    margin-bottom: 1.75rem;
-    font-family: var(--font-label);
-    font-size: 11px;
-    color: var(--color-pv-muted-on-light);
-  }
-  .pv-case-heading {
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 26px;
-    margin: 0 0 1rem 0;
-    letter-spacing: -0.01em;
-    color: var(--color-pv-ink-on-light);
-  }
-  .pv-case-teaser {
-    font-size: 16px;
-    line-height: 1.75;
-    color: var(--color-pv-muted-on-light);
-    max-width: 64ch;
-  }
-  .pv-case-link {
-    display: inline-block;
-    margin-top: 1.25rem;
-    font-family: var(--font-label);
-    font-size: 12px;
-    letter-spacing: 0.06em;
-    border-bottom: 1px solid;
-    padding-bottom: 2px;
-  }
-  .pv-case-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 32px;
-    margin-top: 2.5rem;
-  }
-
-  @media (max-width: 900px) {
-    .pv-hero-grid {
-      grid-template-columns: 1fr;
-      gap: 6vh;
-    }
-    .pv-case-grid {
-      grid-template-columns: 1fr;
     }
   }
 </style>

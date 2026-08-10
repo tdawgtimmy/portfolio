@@ -1,13 +1,9 @@
-/** Plain, serializable shape the Gallery component hands to the client script. */
-export interface GalleryImage {
-  src: string;
-  srcset?: string;
-  alt: string;
-  aspectRatio: number;
-  lqip?: string;
-  dominantColor?: string;
-}
-
+/**
+ * What the gallery graph needs to lay itself out and label its nodes — and
+ * nothing more. A project's actual content is never serialised into the home
+ * page: opening a node fetches that project's own page and lifts the
+ * server-rendered view out of it.
+ */
 export interface GalleryProject {
   id: string;
   href: string;
@@ -15,11 +11,4 @@ export interface GalleryProject {
   accent: string;
   skills: string[];
   tagline: string;
-  desc: string;
-  challenge: string;
-  year: string;
-  role: string;
-  cover: GalleryImage | null;
-  screenshots: GalleryImage[];
-  fullWriteupUrl: string | null;
 }

@@ -43,13 +43,32 @@ function nullish<T extends z.ZodTypeAny>(schema: T) {
   return z.preprocess((v) => (v === null ? undefined : v), schema.optional());
 }
 
+export const outcomeSchema = z.object({
+  label: z.string(),
+  /** `star` is the gold identity mark, reserved for awards. */
+  kind: z.enum(['check', 'star', 'status']),
+});
+
+/** The fold between a project's hero and its case study. */
+export const atAGlanceSchema = z.object({
+  designChallenge: z.string(),
+  challengeContext: nullish(z.string()),
+  role: z.array(z.string()),
+  contribution: z.array(z.string()),
+  outcomeLabel: z.string(),
+  outcomes: z.array(outcomeSchema),
+  whyItMattered: z.string(),
+});
+
+export type AtAGlance = z.infer<typeof atAGlanceSchema>;
+
 export const projectSchema = z.object({
   _id: z.string(),
   title: z.string(),
   slug: z.string(),
   summary: z.string(),
-  /** One or two sentences framing the problem — shown on the gallery fold. */
-  challenge: z.string(),
+  atAGlance: atAGlanceSchema,
+  client: nullish(z.string()),
   role: z.string(),
   /** Year or range, e.g. "2024" or "2022–2024". */
   period: z.string(),
@@ -60,6 +79,8 @@ export const projectSchema = z.object({
   /** Taxonomy tags — drive the gallery graph's project↔skill edges. */
   skills: z.array(z.string()),
   stack: z.array(z.string()),
+  /** The case study's opening statement, set large above the narrative. */
+  lede: nullish(z.string()),
   fullWriteupUrl: nullish(z.string().url()),
   liveUrl: nullish(z.string().url()),
   sourceUrl: nullish(z.string().url()),

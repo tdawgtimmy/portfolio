@@ -1,0 +1,16 @@
+---
+import { z } from 'astro/zod';
+
+/** A build or design aside, set off from the main argument. */
+const schema = z.object({
+  kind: z.enum(['build', 'design']),
+  text: z.string(),
+});
+
+const node = schema.parse(Astro.props.node);
+---
+
+<aside class="pv-note">
+  <div class="pv-note-kind">{node.kind === 'design' ? 'Design note' : 'Build note'}</div>
+  <p class="pv-note-text">{node.text}</p>
+</aside>

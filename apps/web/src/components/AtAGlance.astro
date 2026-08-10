@@ -1,0 +1,56 @@
+---
+import type { AtAGlance } from '~/lib/sanity/schema';
+
+/**
+ * The fold between a project's hero and its case study: the whole argument
+ * for the project on one screen. Styling lives in project-view.css.
+ */
+interface Props {
+  glance: AtAGlance;
+}
+
+const { glance } = Astro.props;
+---
+
+<section class="pv-fold">
+  <div class="pv-fold-inner">
+    <div class="pv-label">Design challenge</div>
+    <p class="pv-challenge">{glance.designChallenge}</p>
+    {glance.challengeContext && <p class="pv-challenge-context">{glance.challengeContext}</p>}
+
+    <div class="pv-glance-cols">
+      <div>
+        <div class="pv-label">Role</div>
+        <ul class="pv-bullets">
+          {glance.role.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+      <div>
+        <div class="pv-label">Contribution</div>
+        <ul class="pv-bullets">
+          {glance.contribution.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </div>
+
+    {
+      glance.outcomes.length > 0 && (
+        <div class="pv-glance-block">
+          <div class="pv-label">{glance.outcomeLabel}</div>
+          <ul class="pv-outcomes">
+            {glance.outcomes.map((outcome) => (
+              <li class="pv-outcome" data-kind={outcome.kind}>
+                {outcome.label}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+
+    <div class="pv-glance-block">
+      <div class="pv-label">Why it mattered</div>
+      <p class="pv-why">{glance.whyItMattered}</p>
+    </div>
+  </div>
+</section>

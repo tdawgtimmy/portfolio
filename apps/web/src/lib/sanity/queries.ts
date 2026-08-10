@@ -31,12 +31,22 @@ export const PROJECTS_QUERY = groq`
     title,
     "slug": slug.current,
     summary,
-    challenge,
+    client,
     role,
     period,
     accentColor,
     "skills": coalesce(skills, []),
     "stack": coalesce(stack, []),
+    atAGlance{
+      designChallenge,
+      challengeContext,
+      "role": coalesce(role, []),
+      "contribution": coalesce(contribution, []),
+      "outcomeLabel": coalesce(outcomeLabel, "Outcome"),
+      "outcomes": coalesce(outcomes[]{label, kind}, []),
+      whyItMattered
+    },
+    lede,
     fullWriteupUrl,
     liveUrl,
     sourceUrl,
@@ -45,6 +55,12 @@ export const PROJECTS_QUERY = groq`
     publishedAt,
     cover{${IMAGE_FRAGMENT}},
     "screenshots": coalesce(screenshots[]{${IMAGE_FRAGMENT}}, []),
-    "body": coalesce(body, [])
+    // Figures carry an image that needs the same asset projection as any
+    // other, so the body array is mapped rather than passed through whole.
+    "body": coalesce(body[]{
+      ...,
+      _type == "caseStudyFigure" => { image{${IMAGE_FRAGMENT}} },
+      _type == "image" => { ${IMAGE_FRAGMENT} }
+    }, [])
   }
 `;

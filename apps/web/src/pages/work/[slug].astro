@@ -1,101 +1,32 @@
 ---
 import { getCollection } from 'astro:content';
 import type { GetStaticPaths } from 'astro';
-import PortableText from '~/components/PortableText.astro';
-import SanityImage from '~/components/SanityImage.astro';
-import BaseLayout from '~/layouts/BaseLayout.astro';
+import PageFrame from '~/components/PageFrame.astro';
+import ProjectView from '~/components/ProjectView.astro';
+import BareLayout from '~/layouts/BareLayout.astro';
 import { urlFor } from '~/lib/sanity/image';
 
 export const getStaticPaths = (async () => {
   const projects = await getCollection('projects');
-  return projects.map((entry) => ({
+  return projects.map((entry, index) => ({
     params: { slug: entry.data.slug },
-    props: { project: entry.data },
+    props: { project: entry.data, index, total: projects.length },
   }));
 }) satisfies GetStaticPaths;
 
-const { project } = Astro.props;
+const { project, index, total } = Astro.props;
 const socialImage = project.cover ? urlFor(project.cover, { width: 1200, height: 630 }) : undefined;
+
+const position = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
 ---
 
-<BaseLayout
+<BareLayout
   title={project.title}
   description={project.summary}
   image={socialImage ?? undefined}
   type="article"
 >
-  <article>
-    <header class="max-w-measure">
-      <p class="font-mono text-sm text-muted">{project.period}</p>
-      <h1 class="mt-2 text-4xl font-semibold tracking-tight text-balance">{project.title}</h1>
-      <p class="mt-4 text-lg text-muted text-pretty">{project.summary}</p>
-
-      <dl class="mt-8 grid gap-4 border-y border-border py-6 sm:grid-cols-2">
-        <div>
-          <dt class="text-xs font-semibold tracking-wide text-muted uppercase">Role</dt>
-          <dd class="mt-1 text-sm">{project.role}</dd>
-        </div>
-        {
-          project.stack.length > 0 && (
-            <div>
-              <dt class="text-xs font-semibold tracking-wide text-muted uppercase">Stack</dt>
-              <dd class="mt-1 font-mono text-sm">{project.stack.join(' · ')}</dd>
-            </div>
-          )
-        }
-      </dl>
-
-      {
-        (project.liveUrl || project.sourceUrl) && (
-          <p class="mt-6 flex gap-4 text-sm">
-            {project.liveUrl && (
-              <a href={project.liveUrl} rel="noopener" class="text-accent underline">
-                Visit site
-              </a>
-            )}
-            {project.sourceUrl && (
-              <a href={project.sourceUrl} rel="noopener" class="text-accent underline">
-                Source
-              </a>
-            )}
-          </p>
-        )
-      }
-    </header>
-
-    {
-      project.cover && (
-        <SanityImage
-          image={project.cover}
-          width={1024}
-          sizes="(min-width: 1024px) 1024px, 100vw"
-          loading="eager"
-          class="mt-10"
-        />
-      )
-    }
-
-    {
-      project.body.length > 0 && (
-        <div class="mt-12">
-          <PortableText value={project.body} />
-        </div>
-      )
-    }
-
-    {
-      project.screenshots.length > 0 && (
-        <section class="mt-16" aria-labelledby="screenshots-heading">
-          <h2 id="screenshots-heading" class="text-2xl font-semibold tracking-tight">
-            Screens
-          </h2>
-          <div class="mt-6 space-y-10">
-            {project.screenshots.map((shot) => (
-              <SanityImage image={shot} width={1024} sizes="(min-width: 1024px) 1024px, 100vw" />
-            ))}
-          </div>
-        </section>
-      )
-    }
-  </article>
-</BaseLayout>
+  <PageFrame chrome="dark" topRight={position} pageNumber="P.01" current="work" />
+  <a class="pv-back" href="/">← all projects</a>
+  <ProjectView project={project} />
+</BareLayout>

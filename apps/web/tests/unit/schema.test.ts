@@ -30,7 +30,14 @@ describe('projectSchema', () => {
     title: 'Arc Lens',
     slug: 'arc-lens',
     summary: 'A telemetry viewer for distributed traces.',
-    challenge: 'How do you make a trace legible before you know what broke?',
+    atAGlance: {
+      designChallenge: 'How do you make a trace legible before you know what broke?',
+      role: ['Lead engineer'],
+      contribution: ['Designed the trace timeline'],
+      outcomeLabel: 'Outcome',
+      outcomes: [{ label: 'Shipped', kind: 'check' }],
+      whyItMattered: 'Engineers could find the slow span without reading every span.',
+    },
     role: 'Lead engineer',
     period: '2024',
     accentColor: '#3E9C8C',
@@ -72,6 +79,21 @@ describe('projectSchema', () => {
   it('rejects an accentColor that is not a hex value', () => {
     const result = projectSchema.safeParse({ ...minimal, accentColor: 'teal' });
     expect(result.success).toBe(false);
+  });
+
+  it('rejects an outcome chip with an unknown kind', () => {
+    // `star` is the gold award mark and the set is deliberately closed —
+    // a typo here would otherwise render an unstyled chip.
+    const result = projectSchema.safeParse({
+      ...minimal,
+      atAGlance: { ...minimal.atAGlance, outcomes: [{ label: 'Shipped', kind: 'trophy' }] },
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it('requires the At a Glance fold, which is the project page’s spine', () => {
+    const { atAGlance: _glance, ...noGlance } = minimal;
+    expect(projectSchema.safeParse(noGlance).success).toBe(false);
   });
 
   it('normalizes a GROQ-projected null optional field to undefined', () => {

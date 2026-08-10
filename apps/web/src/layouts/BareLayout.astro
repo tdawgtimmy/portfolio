@@ -12,15 +12,18 @@ import '~/styles/global.css';
 interface Props {
   title: string;
   description?: string;
+  /** Social card image — project pages pass their cover. */
+  image?: string;
+  type?: 'website' | 'article';
 }
 
-const { title, description = site.description } = Astro.props;
+const { title, description = site.description, image, type } = Astro.props;
 ---
 
 <!doctype html>
 <html lang={site.locale}>
   <head>
-    <BaseHead title={title} description={description} />
+    <BaseHead title={title} description={description} image={image} type={type} />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

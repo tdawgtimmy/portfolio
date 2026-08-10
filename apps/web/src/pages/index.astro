@@ -3,29 +3,16 @@ import { getCollection } from 'astro:content';
 import Gallery from '~/components/Gallery.astro';
 import { site } from '~/config';
 import BareLayout from '~/layouts/BareLayout.astro';
-import type { GalleryImage, GalleryProject } from '~/lib/gallery-types';
+import type { GalleryProject } from '~/lib/gallery-types';
 import { isSanityConfigured } from '~/lib/sanity/client';
-import { srcSetFor, urlFor } from '~/lib/sanity/image';
-import type { SanityImage } from '~/lib/sanity/schema';
 
 const entries = (await getCollection('projects')).sort(
   (a, b) =>
     a.data.order - b.data.order || b.data.publishedAt.getTime() - a.data.publishedAt.getTime(),
 );
 
-function toGalleryImage(image: SanityImage | undefined, width: number): GalleryImage | null {
-  const src = image ? urlFor(image, { width }) : null;
-  if (!image || !src) return null;
-  return {
-    src,
-    srcset: srcSetFor(image, width),
-    alt: image.alt,
-    aspectRatio: image.asset.aspectRatio ?? 4 / 3,
-    lqip: image.asset.lqip,
-    dominantColor: image.asset.dominantColor,
-  };
-}
-
+// Only what the graph needs. A project's prose and images are never inlined
+// here — opening a node fetches that project's own page.
 const projects: GalleryProject[] = entries.map(({ data }) => ({
   id: data.slug,
   href: `/work/${data.slug}/`,
@@ -33,16 +20,6 @@ const projects: GalleryProject[] = entries.map(({ data }) => ({
   accent: data.accentColor,
   skills: data.skills,
   tagline: data.skills.slice(0, 2).join(' · '),
-  desc: data.summary,
-  challenge: data.challenge,
-  year: data.period,
-  role: data.role,
-  cover: toGalleryImage(data.cover, 960),
-  screenshots: data.screenshots
-    .slice(0, 2)
-    .map((s) => toGalleryImage(s, 960)!)
-    .filter(Boolean),
-  fullWriteupUrl: data.fullWriteupUrl ?? null,
 }));
 ---
 

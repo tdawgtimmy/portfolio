@@ -4,9 +4,10 @@
       "staticDistDir": "apps/web/dist",
       "url": [
         "http://localhost/index.html",
-        "http://localhost/work/index.html",
+        "http://localhost/work/fortune-analytics/index.html",
         "http://localhost/notes/index.html",
-        "http://localhost/about/index.html"
+        "http://localhost/about/index.html",
+        "http://localhost/contact/index.html"
       ],
       "numberOfRuns": 3,
       "settings": {

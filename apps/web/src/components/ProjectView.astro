@@ -1,0 +1,105 @@
+---
+import AtAGlance from '~/components/AtAGlance.astro';
+import CaseStudyBody from '~/components/caseStudy/CaseStudyBody.astro';
+import FramedImage from '~/components/FramedImage.astro';
+import type { Project } from '~/lib/sanity/schema';
+import '~/styles/project-view.css';
+
+/**
+ * A project, end to end: hero → At a Glance → seam → case study.
+ *
+ * Rendered server-side on /work/<slug>/. The gallery opens a project by
+ * fetching that page and lifting this element out of it, so everything here
+ * must be real HTML that stands on its own — no styling in a scoped <style>
+ * (see project-view.css), and no control that only works once JS has run.
+ * The gallery adds its own "tell me more" affordance after injecting; here
+ * the case study is simply present and readable.
+ */
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+
+const byline = [project.client, project.role, project.period].filter(Boolean).join(' · ');
+
+// The last word of the title carries the accent — the same treatment the
+// gallery node uses, so a project keeps one identity across both. The
+// separating space is baked into the leading string rather than written as
+// JSX: a trailing `{' '}` is whitespace between expressions, and gets
+// trimmed, which silently welded "Agentic OS" into "AgenticOS".
+const words = project.title.split(' ');
+const lastWord = words.pop() ?? '';
+const leadingWords = words.length > 0 ? `${words.join(' ')} ` : '';
+---
+
+{
+  /* The accent is set inline, not via a scoped style: it has to travel with
+    the markup when the gallery lifts this element onto a different page. */
+}
+<article
+  class="pv-view"
+  data-project-view
+  data-accent={project.accentColor}
+  style={`--pv-accent:${project.accentColor};`}
+>
+  <section class="pv-hero">
+    <div class="pv-hero-grid">
+      <div>
+        <div class="pv-eyebrow">{project.skills[0]}</div>
+        <h1 class="pv-hero-title">{leadingWords}<em>{lastWord}</em></h1>
+        <p class="pv-hero-summary">{project.summary}</p>
+        {byline && <p class="pv-byline">{byline}</p>}
+        <div class="pv-tags">
+          {project.skills.map((skill) => <div class="pv-tag">{skill}</div>)}
+        </div>
+      </div>
+      <div>
+        <FramedImage
+          image={project.cover}
+          accentColor={project.accentColor}
+          figLabel="FIG.01 — default state"
+          fallbackRatio={4 / 3}
+        />
+      </div>
+    </div>
+    <div class="pv-scroll-hint">scroll</div>
+  </section>
+
+  <AtAGlance glance={project.atAGlance} />
+
+  {
+    /* The seam and case study sit inside a collapse wrapper that defaults to
+      open, so this page reads straight through and works with no JS. The
+      gallery flips `data-collapsed` and mounts its "tell me more" control
+      into the slot below, restoring the designed reveal on that surface
+      only. */
+  }
+  <div class="pv-fold-actions" data-fold-actions></div>
+
+  <div class="pv-collapse" data-case-collapse>
+    <div>
+      <div class="pv-seam">
+        <span class="pv-seam-rule"></span>
+        <span class="pv-seam-label">· full case study ·</span>
+        <span class="pv-seam-rule"></span>
+      </div>
+
+      <section class="pv-case">
+        <div class="pv-case-inner">
+          {project.lede && <p class="pv-lede">{project.lede}</p>}
+          <CaseStudyBody value={project.body} />
+          {
+            project.fullWriteupUrl && (
+              <p>
+                <a class="pv-case-toggle" href={project.fullWriteupUrl} rel="noopener">
+                  read the full write-up →
+                </a>
+              </p>
+            )
+          }
+        </div>
+      </section>
+    </div>
+  </div>
+</article>

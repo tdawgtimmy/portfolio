@@ -1,113 +1,34 @@
 import { ForceGraph, type ForceLink, type ForceNode } from '~/lib/forceGraph';
-import type { GalleryImage, GalleryProject } from '~/lib/gallery-types';
+import type { GalleryProject } from '~/lib/gallery-types';
 
 const CIRCLE_MS = 620;
 const TRANSITION =
   'width 0.6s cubic-bezier(.4,0,.2,1), height 0.6s cubic-bezier(.4,0,.2,1), top 0.6s cubic-bezier(.4,0,.2,1), left 0.6s cubic-bezier(.4,0,.2,1), background-color 0.6s ease';
 
-function escapeHtml(value: string): string {
-  return value.replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
-  );
-}
+/** Hero dark. The circle drains to this as it finishes covering the viewport. */
+const HERO_BG = '#12151C';
 
-function mixColor(hexA: string, hexB: string, t: number): string {
-  const a = hexA.replace('#', '');
-  const b = hexB.replace('#', '');
-  const ar = parseInt(a.substring(0, 2), 16);
-  const ag = parseInt(a.substring(2, 4), 16);
-  const ab = parseInt(a.substring(4, 6), 16);
-  const br = parseInt(b.substring(0, 2), 16);
-  const bg = parseInt(b.substring(2, 4), 16);
-  const bb = parseInt(b.substring(4, 6), 16);
-  const r = Math.round(ar + (br - ar) * t);
-  const g = Math.round(ag + (bg - ag) * t);
-  const bl = Math.round(ab + (bb - ab) * t);
-  return `rgb(${r},${g},${bl})`;
-}
+/**
+ * Fetches a project's own page and returns its server-rendered view element,
+ * ready to inject. Nothing about a project is duplicated into the home page's
+ * payload — this is the same HTML a visitor would get by following the link.
+ */
+const viewCache = new Map<string, Promise<Element | null>>();
 
-function framedImageHtml(
-  image: GalleryImage | null,
-  accent: string,
-  figLabel: string,
-  fallbackRatio: number,
-  onDark: boolean,
-): string {
-  const ratio = image?.aspectRatio ?? fallbackRatio;
-  const ratioLabel = `${Math.round(ratio * 100) / 100}:1`;
-  const inner = image
-    ? `<img src="${escapeHtml(image.src)}" ${image.srcset ? `srcset="${escapeHtml(image.srcset)}"` : ''} alt="${escapeHtml(image.alt)}" loading="eager" decoding="async" style="${image.lqip ? `background-image:url(${image.lqip});background-color:${image.dominantColor ?? 'transparent'};` : ''}" />`
-    : `<span class="pv-frame-placeholder">product screenshot<br />or device frame</span>`;
-  return `
-    <figure class="pv-framed-image"${onDark ? ' data-on-dark' : ''}>
-      <div class="pv-frame-box" style="--pv-accent:${accent}; aspect-ratio:${ratio};">
-        <span class="pv-corner pv-corner-tl"></span>
-        <span class="pv-corner pv-corner-tr"></span>
-        <span class="pv-corner pv-corner-bl"></span>
-        <span class="pv-corner pv-corner-br"></span>
-        <div class="pv-frame-inner">${inner}</div>
-      </div>
-      <figcaption class="pv-frame-caption"><span>${escapeHtml(figLabel)}</span><span>${ratioLabel}</span></figcaption>
-    </figure>`;
-}
+function loadProjectView(href: string): Promise<Element | null> {
+  const cached = viewCache.get(href);
+  if (cached) return cached;
 
-function projectViewHtml(p: GalleryProject): string {
-  const words = p.name.split(' ');
-  const last = words.pop() ?? '';
-  const titleHtml =
-    words.map((w) => `<span>${escapeHtml(w)} </span>`).join('') +
-    `<span style="color:${p.accent};">${escapeHtml(last)}</span>`;
-  const writeupHref = p.fullWriteupUrl ?? p.href;
-  const screenshots = p.screenshots.length > 0 ? p.screenshots : [null, null];
+  const pending = fetch(href)
+    .then((res) => (res.ok ? res.text() : Promise.reject(new Error(`HTTP ${res.status}`))))
+    .then((html) => {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      return doc.querySelector('[data-project-view]');
+    })
+    .catch(() => null);
 
-  return `
-    <button type="button" class="pv-back-btn" data-pv-close>← all projects</button>
-    <section class="pv-hero-section">
-      <div class="pv-hero-grid">
-        <div>
-          <div class="pv-hero-eyebrow" style="color:${p.accent};">${escapeHtml(p.skills[0] ?? '')}</div>
-          <h1 class="pv-hero-title">${titleHtml}</h1>
-          <p class="pv-hero-desc">${escapeHtml(p.desc)}</p>
-          <div class="pv-hero-tags">
-            ${p.skills.map((s) => `<div class="pv-hero-tag">${escapeHtml(s.toLowerCase())}</div>`).join('')}
-          </div>
-        </div>
-        <div>${framedImageHtml(p.cover, p.accent, 'FIG.01 — default state', 4 / 3, true)}</div>
-      </div>
-      <div class="pv-hero-scroll-hint" style="color:${p.accent};">scroll</div>
-    </section>
-
-    <section class="pv-fold-section" data-pv-fold>
-      <div class="pv-fold-eyebrow">// the design challenge</div>
-      <p class="pv-fold-text" data-pv-fold-text>${escapeHtml(p.challenge)}</p>
-      <button type="button" class="pv-case-toggle" style="color:${p.accent}; border-color:${p.accent};" data-pv-case-toggle>tell me more →</button>
-    </section>
-
-    <div class="pv-divider" data-pv-divider>
-      <span class="pv-divider-rule"></span>
-      <span class="pv-divider-label">· full case study ·</span>
-      <span class="pv-divider-rule"></span>
-    </div>
-
-    <div class="pv-case-collapse" data-pv-case-collapse>
-      <div class="pv-case-inner">
-        <div class="pv-case-content" data-pv-case-ref>
-          <div class="pv-case-meta">
-            <span style="color:var(--color-pv-sig-gold);">role ${escapeHtml(p.role)}</span>
-            <span>year ${escapeHtml(p.year)}</span>
-          </div>
-          <h2 class="pv-case-heading">The full case study</h2>
-          <p class="pv-case-teaser">${escapeHtml(p.challenge)}</p>
-          <a href="${escapeHtml(writeupHref)}" class="pv-case-link" style="color:${p.accent}; border-color:${p.accent};">read the full case study →</a>
-          <div class="pv-case-grid">
-            <div>${framedImageHtml(screenshots[0] ?? null, p.accent, 'FIG.02', 16 / 10, false)}</div>
-            <div>${framedImageHtml(screenshots[1] ?? null, p.accent, 'FIG.03', 16 / 10, false)}</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  `;
+  viewCache.set(href, pending);
+  return pending;
 }
 
 export function initGallery(root: HTMLElement, projects: GalleryProject[]): void {
@@ -120,15 +41,17 @@ export function initGallery(root: HTMLElement, projects: GalleryProject[]): void
   const topRight = document.querySelector<HTMLElement>('[data-chrome-topright]');
   if (!svg || !nodesLayer || !galleryLayer || !circle || !projectView || !frame || !topRight)
     return;
-  // Re-bind to new consts: their type is fixed as non-null at this narrowed
-  // point, so closures defined below (which don't otherwise retain outer
-  // narrowing) can use them without repeating a null check everywhere.
+
+  // Re-bind to consts: the type is fixed as non-null at this narrowed point,
+  // so the closures below can use them without repeating the null check.
   const circleEl = circle;
-  const projectViewEl = projectView;
-  const galleryLayerEl = galleryLayer;
+  const viewEl = projectView;
+  const galleryEl = galleryLayer;
+  const frameEl = frame;
+  const topRightEl = topRight;
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const originalTopRight = topRight.textContent ?? '';
+  const originalTopRight = topRightEl.textContent ?? '';
 
   // --- Force layout -------------------------------------------------------
   const skillNames = [...new Set(projects.flatMap((p) => p.skills))];
@@ -169,9 +92,8 @@ export function initGallery(root: HTMLElement, projects: GalleryProject[]): void
 
   const nodeById = new Map(forceNodes.map((n) => [n.id, n]));
 
-  // Project nodes are real <a> elements already in the DOM (progressive
-  // enhancement — see click handling below); skill nodes/links are SVG we
-  // own outright.
+  // Project nodes are real <a> elements already in the DOM; the skill nodes
+  // and edges are decoration this script owns outright.
   const projectEls = new Map<string, HTMLElement>();
   nodesLayer.querySelectorAll<HTMLElement>('[data-pv-node]').forEach((el) => {
     const id = el.dataset.pvNode;
@@ -190,11 +112,11 @@ export function initGallery(root: HTMLElement, projects: GalleryProject[]): void
     skillLineEls.push(line);
   }
   for (const name of skillNames) {
-    const circleEl = document.createElementNS(ns, 'circle');
-    circleEl.setAttribute('r', '3');
-    circleEl.setAttribute('fill', 'rgba(31,35,31,0.18)');
-    svg.appendChild(circleEl);
-    skillNodeEls.push(circleEl);
+    const dot = document.createElementNS(ns, 'circle');
+    dot.setAttribute('r', '3');
+    dot.setAttribute('fill', 'rgba(31,35,31,0.18)');
+    svg.appendChild(dot);
+    skillNodeEls.push(dot);
     const text = document.createElementNS(ns, 'text');
     text.setAttribute('dx', '8');
     text.setAttribute('dy', '3');
@@ -227,50 +149,122 @@ export function initGallery(root: HTMLElement, projects: GalleryProject[]): void
     });
     skillNames.forEach((name, i) => {
       const node = nodeById.get(name);
-      const circleEl = skillNodeEls[i];
+      const dot = skillNodeEls[i];
       const text = skillTextEls[i];
-      if (!node || !circleEl || !text) return;
-      circleEl.setAttribute('cx', String(node.x));
-      circleEl.setAttribute('cy', String(node.y));
+      if (!node || !dot || !text) return;
+      dot.setAttribute('cx', String(node.x));
+      dot.setAttribute('cy', String(node.y));
       text.setAttribute('x', String(node.x));
       text.setAttribute('y', String(node.y));
     });
   }
 
+  // Switches the nodes from their no-JS flow layout to graph coordinates.
+  // Set only now that `paint()` has given every node a real position.
   paint();
-  nodesLayer.style.opacity = '1';
+  nodesLayer.dataset.laidOut = '';
+  requestAnimationFrame(() => {
+    nodesLayer.style.opacity = '1';
+  });
 
   let rafId = 0;
   function step() {
     const alive = sim.tick();
     paint();
-    if (alive) rafId = requestAnimationFrame(step);
+    rafId = alive ? requestAnimationFrame(step) : 0;
   }
   rafId = requestAnimationFrame(step);
+
   window.addEventListener(
     'resize',
     () => {
-      // Cheap re-center rather than a full re-layout on resize.
+      // Cheap re-settle rather than a full re-layout.
       sim.alpha = Math.max(sim.alpha, 0.3);
       if (!rafId) rafId = requestAnimationFrame(step);
     },
     { passive: true },
   );
 
-  // --- Expand transition + project view -----------------------------------
+  // --- Opening a project --------------------------------------------------
   let lastOrigin: { cx: number; cy: number } | null = null;
-  let lastAccent = '#12151C';
+  let lastAccent = HERO_BG;
   let openId: string | null = null;
 
   function setChrome(dark: boolean, label: string) {
-    frame!.dataset.chrome = dark ? 'dark' : 'light';
-    topRight!.textContent = label;
+    frameEl.dataset.chrome = dark ? 'dark' : 'light';
+    topRightEl.textContent = label;
   }
 
-  function openProject(project: GalleryProject, originEl: HTMLElement) {
+  /**
+   * Restores the designed reveal on this surface: the case study starts
+   * collapsed behind a "tell me more" control, which the standalone page
+   * has no need for.
+   */
+  function mountCaseToggle(view: Element, accent: string) {
+    const collapse = view.querySelector<HTMLElement>('[data-case-collapse]');
+    const slot = view.querySelector<HTMLElement>('[data-fold-actions]');
+    if (!collapse || !slot) return;
+
+    collapse.dataset.collapsed = 'true';
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'pv-case-toggle';
+    button.textContent = 'tell me more →';
+    button.style.setProperty('--pv-accent', accent);
+    button.setAttribute('aria-expanded', 'false');
+    slot.appendChild(button);
+
+    button.addEventListener('click', () => {
+      const opening = collapse.dataset.collapsed === 'true';
+      collapse.dataset.collapsed = String(!opening);
+      button.setAttribute('aria-expanded', String(opening));
+      button.textContent = opening ? 'show less ←' : 'tell me more →';
+      if (opening) {
+        window.setTimeout(() => {
+          collapse.scrollIntoView({
+            behavior: reduceMotion ? 'auto' : 'smooth',
+            block: 'start',
+          });
+        }, 60);
+      }
+    });
+  }
+
+  function showProjectView(project: GalleryProject, view: Element) {
+    viewEl.replaceChildren();
+
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'pv-back';
+    back.textContent = '← all projects';
+    back.addEventListener('click', () => closeProject());
+    viewEl.appendChild(back);
+
+    viewEl.appendChild(view);
+    mountCaseToggle(view, project.accent);
+
+    viewEl.style.display = 'block';
+    viewEl.scrollTop = 0;
+    requestAnimationFrame(() => {
+      viewEl.style.opacity = '1';
+    });
+
+    setChrome(true, project.name);
+    history.pushState({ pv: project.id }, '', project.href);
+    document.title = `${project.name} — Tim Major`;
+    back.focus();
+  }
+
+  async function openProject(project: GalleryProject, originEl: HTMLElement) {
     if (openId === project.id) return;
     openId = project.id;
     cancelAnimationFrame(rafId);
+    rafId = 0;
+
+    // Kick the fetch off alongside the animation: by the time the circle has
+    // covered the viewport the markup is almost always already here.
+    const viewPromise = loadProjectView(project.href);
 
     const rect = originEl.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
@@ -278,147 +272,121 @@ export function initGallery(root: HTMLElement, projects: GalleryProject[]): void
     lastOrigin = { cx, cy };
     lastAccent = project.accent;
 
-    const dist = Math.max(
-      Math.hypot(cx, cy),
-      Math.hypot(window.innerWidth - cx, cy),
-      Math.hypot(cx, window.innerHeight - cy),
-      Math.hypot(window.innerWidth - cx, window.innerHeight - cy),
-    );
-    const finalSize = dist * 2.1;
-
-    galleryLayerEl.style.opacity = '0';
-    galleryLayerEl.style.pointerEvents = 'none';
+    galleryEl.style.opacity = '0';
+    galleryEl.style.pointerEvents = 'none';
 
     if (reduceMotion) {
       circleEl.style.transition = 'none';
       circleEl.style.opacity = '0';
-      showProjectView(project);
+    } else {
+      const dist = Math.max(
+        Math.hypot(cx, cy),
+        Math.hypot(window.innerWidth - cx, cy),
+        Math.hypot(cx, window.innerHeight - cy),
+        Math.hypot(window.innerWidth - cx, window.innerHeight - cy),
+      );
+      const finalSize = dist * 2.1;
+
+      // Snap to the clicked node's own position and size, then grow from it.
+      circleEl.style.transition = 'none';
+      circleEl.style.opacity = '1';
+      circleEl.style.width = `${rect.width}px`;
+      circleEl.style.height = `${rect.height}px`;
+      circleEl.style.left = `${cx - rect.width / 2}px`;
+      circleEl.style.top = `${cy - rect.height / 2}px`;
+      circleEl.style.background = project.accent;
+
+      requestAnimationFrame(() => {
+        circleEl.style.transition = TRANSITION;
+        requestAnimationFrame(() => {
+          circleEl.style.width = `${finalSize}px`;
+          circleEl.style.height = `${finalSize}px`;
+          circleEl.style.left = `${cx - finalSize / 2}px`;
+          circleEl.style.top = `${cy - finalSize / 2}px`;
+          circleEl.style.background = HERO_BG;
+        });
+      });
+    }
+
+    const [view] = await Promise.all([
+      viewPromise,
+      reduceMotion ? Promise.resolve() : new Promise((r) => setTimeout(r, CIRCLE_MS)),
+    ]);
+
+    // The click already changed the page; a failed fetch should still take
+    // the visitor to the project rather than stranding them behind a circle.
+    if (!view) {
+      window.location.href = project.href;
       return;
     }
+    if (openId !== project.id) return; // closed while loading
 
-    circleEl.style.transition = 'none';
-    circleEl.style.opacity = '1';
-    circleEl.style.width = `${rect.width}px`;
-    circleEl.style.height = `${rect.height}px`;
-    circleEl.style.left = `${cx - rect.width / 2}px`;
-    circleEl.style.top = `${cy - rect.height / 2}px`;
-    circleEl.style.background = project.accent;
-
-    requestAnimationFrame(() => {
-      circleEl.style.transition = TRANSITION;
-      requestAnimationFrame(() => {
-        circleEl.style.width = `${finalSize}px`;
-        circleEl.style.height = `${finalSize}px`;
-        circleEl.style.left = `${cx - finalSize / 2}px`;
-        circleEl.style.top = `${cy - finalSize / 2}px`;
-        circleEl.style.background = '#12151C';
-      });
-    });
-
-    window.setTimeout(() => showProjectView(project), CIRCLE_MS);
-  }
-
-  function showProjectView(project: GalleryProject) {
-    projectViewEl.innerHTML = projectViewHtml(project);
-    projectViewEl.style.display = 'block';
-    requestAnimationFrame(() => {
-      projectViewEl.style.opacity = '1';
-    });
-    projectViewEl.scrollTop = 0;
-    setChrome(true, `${project.year} — ${project.name}`);
-    history.pushState({ pv: project.id }, '', project.href);
-
-    const closeBtn = projectViewEl.querySelector<HTMLElement>('[data-pv-close]');
-    closeBtn?.addEventListener('click', () => closeProject());
-
-    const toggle = projectViewEl.querySelector<HTMLElement>('[data-pv-case-toggle]');
-    const collapse = projectViewEl.querySelector<HTMLElement>('[data-pv-case-collapse]');
-    const divider = projectViewEl.querySelector<HTMLElement>('[data-pv-divider]');
-    const caseRef = projectViewEl.querySelector<HTMLElement>('[data-pv-case-ref]');
-    toggle?.addEventListener('click', () => {
-      const opening = collapse?.dataset.open !== 'true';
-      if (collapse) collapse.dataset.open = String(opening);
-      if (divider) divider.dataset.open = String(opening);
-      if (toggle) toggle.textContent = opening ? 'show less ←' : 'tell me more →';
-      if (opening) {
-        window.setTimeout(() => {
-          caseRef?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-        }, 50);
-      }
-    });
-
-    const fold = projectViewEl.querySelector<HTMLElement>('[data-pv-fold]');
-    const foldText = projectViewEl.querySelector<HTMLElement>('[data-pv-fold-text]');
-    function onScroll() {
-      const scrollTop = projectViewEl.scrollTop;
-      const vh = window.innerHeight;
-      const progress = Math.min(1, Math.max(0, (scrollTop - vh) / vh));
-      if (fold) {
-        fold.style.background = mixColor('#1B212C', '#F2F0EA', progress);
-        fold.style.borderTopColor = mixColor('#2A313D', '#D9D6CA', progress);
-      }
-      if (foldText) foldText.style.color = mixColor('#E4E6E1', '#20241F', progress);
-    }
-    projectViewEl.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+    showProjectView(project, view);
   }
 
   function closeProject() {
     openId = null;
-    projectViewEl.style.opacity = '0';
+    viewEl.style.opacity = '0';
     window.setTimeout(() => {
-      projectViewEl.style.display = 'none';
-      projectViewEl.innerHTML = '';
+      viewEl.style.display = 'none';
+      viewEl.replaceChildren();
     }, 350);
 
-    galleryLayerEl.style.opacity = '1';
-    galleryLayerEl.style.pointerEvents = 'auto';
+    galleryEl.style.opacity = '1';
+    galleryEl.style.pointerEvents = 'auto';
     setChrome(false, originalTopRight);
     history.pushState({}, '', '/');
+    document.title = 'Tim Major — Design Engineer';
 
     if (reduceMotion) {
       circleEl.style.opacity = '0';
-      return;
-    }
-    if (lastOrigin) {
+    } else if (lastOrigin) {
+      const origin = lastOrigin;
       requestAnimationFrame(() => {
         circleEl.style.transition = TRANSITION;
         circleEl.style.opacity = '1';
         circleEl.style.width = '0px';
         circleEl.style.height = '0px';
-        circleEl.style.left = `${lastOrigin!.cx}px`;
-        circleEl.style.top = `${lastOrigin!.cy}px`;
+        circleEl.style.left = `${origin.cx}px`;
+        circleEl.style.top = `${origin.cy}px`;
         circleEl.style.background = lastAccent;
       });
+      window.setTimeout(() => {
+        circleEl.style.opacity = '0';
+      }, CIRCLE_MS);
     }
-    window.setTimeout(() => {
-      circleEl.style.opacity = '0';
-    }, CIRCLE_MS);
 
     if (!rafId) rafId = requestAnimationFrame(step);
   }
 
   projects.forEach((p) => {
     const el = projectEls.get(p.id);
-    el?.addEventListener('click', (e) => {
-      // Let modified/middle clicks behave like a normal link (open in new tab, etc).
-      const evt = e as MouseEvent;
+    if (!el) return;
+
+    // Warm the fetch on intent, so the markup is usually resident before the
+    // click even happens.
+    const prefetch = () => void loadProjectView(p.href);
+    el.addEventListener('pointerenter', prefetch, { once: true });
+    el.addEventListener('focus', prefetch, { once: true });
+
+    el.addEventListener('click', (event) => {
+      // Modified and non-primary clicks keep their normal link behaviour.
       if (
-        evt.defaultPrevented ||
-        evt.button !== 0 ||
-        evt.metaKey ||
-        evt.ctrlKey ||
-        evt.shiftKey ||
-        evt.altKey
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
       ) {
         return;
       }
-      e.preventDefault();
-      if (el) openProject(p, el);
+      event.preventDefault();
+      void openProject(p, el);
     });
   });
 
   window.addEventListener('popstate', () => {
-    if (location.pathname === '/' && openId) closeProject();
+    if (window.location.pathname === '/' && openId) closeProject();
   });
 }

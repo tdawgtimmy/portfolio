@@ -1,0 +1,51 @@
+---
+import { z } from 'astro/zod';
+import { srcSetFor, urlFor } from '~/lib/sanity/image';
+import { sanityImageSchema } from '~/lib/sanity/schema';
+
+/**
+ * A case-study figure. The illustrations for these are still being made, so
+ * an unset image is a first-class state rather than an error: the frame
+ * renders as a labelled placeholder at the ratio the finished figure will
+ * use, which keeps the page's rhythm honest in the meantime.
+ */
+const schema = z.object({
+  label: z.string(),
+  caption: z.string(),
+  aspectRatio: z.number().nullish(),
+  image: sanityImageSchema.nullish(),
+});
+
+const node = schema.parse(Astro.props.node);
+const image = node.image ?? undefined;
+
+const src = image ? urlFor(image, { width: 1200 }) : null;
+const ratio = image?.asset.aspectRatio ?? node.aspectRatio ?? 1.6;
+---
+
+<figure class="pv-figure">
+  <div class="pv-figure-label">{node.label}</div>
+  <div class="pv-figure-frame">
+    <span class="pv-figure-corner" data-c="tl"></span>
+    <span class="pv-figure-corner" data-c="tr"></span>
+    <span class="pv-figure-corner" data-c="bl"></span>
+    <span class="pv-figure-corner" data-c="br"></span>
+    <div class="pv-figure-inner" style={`aspect-ratio:${ratio};`}>
+      {
+        image && src ? (
+          <img
+            src={src}
+            srcset={srcSetFor(image, 1200)}
+            sizes="(min-width: 960px) 960px, 100vw"
+            alt={image.alt}
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <span class="pv-figure-placeholder">{node.label}</span>
+        )
+      }
+    </div>
+  </div>
+  <figcaption class="pv-figure-caption">{node.caption}</figcaption>
+</figure>

@@ -53,10 +53,20 @@
   --color-pv-muted-on-light: #5c6058;
   --color-pv-border-on-light: #d8d5c9;
 
-  /* Tim's personal identity marks — fixed roles, never per-project. */
-  --color-pv-sig-blue: #5b87a6;
-  --color-pv-sig-gold: #b98b3d;
-  --color-pv-sig-red: #c1443c;
+  /* Tim's personal identity marks — fixed roles, never per-project: blue is
+     the structural label, gold the recognition/award line.
+     Nudged up from the prototype's #5B87A6 / #C1443C: at label sizes those
+     landed at 4.2:1 and 3.4:1 on the fold, under the 4.5:1 the a11y gate
+     enforces. Same hues, enough luminance to be readable as text.
+
+     Each has a `-ink` counterpart for the light case-study surface, where
+     a colour tuned for near-black would sit at ~2:1. Same role, same hue,
+     chosen for the surface it lands on. */
+  --color-pv-sig-blue: #7aa6c4;
+  --color-pv-sig-gold: #d8a64e;
+  --color-pv-sig-red: #e0685f;
+  --color-pv-sig-blue-ink: #35617f;
+  --color-pv-sig-gold-ink: #7a5a1e;
 }
 
 @media (prefers-color-scheme: dark) {
