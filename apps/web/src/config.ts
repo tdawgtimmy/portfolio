@@ -1,7 +1,7 @@
 /** Single source of truth for site chrome. Edit here, not in components. */
 export const site = {
   name: 'Tim Major',
-  role: 'Design Engineer',
+  role: 'Data Vis & Design Engineer',
   description:
     'Design engineering and product design work by Tim Major, focused on data visualization, design systems, and interfaces that hold up under real complexity.',
   // `||`, not `??`: an unset GitHub repository variable interpolates to an

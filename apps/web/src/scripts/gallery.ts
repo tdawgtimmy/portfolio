@@ -1,3 +1,4 @@
+import { site } from '~/config';
 import { watchCaseChrome } from '~/lib/caseChrome';
 import { ForceGraph, type ForceLink, type ForceNode } from '~/lib/forceGraph';
 import type { GalleryProject, GalleryPublication, GalleryScreensNode } from '~/lib/gallery-types';
@@ -821,7 +822,7 @@ export function initGallery(
     galleryEl.style.pointerEvents = 'auto';
     setChrome(false, originalTopRight);
     history.pushState({}, '', '/');
-    document.title = 'Tim Major — Design Engineer';
+    document.title = `${site.name} — ${site.role}`;
     animateCircleClose();
     resumeSim();
   }
