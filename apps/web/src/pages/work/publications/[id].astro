@@ -1,0 +1,22 @@
+---
+import type { GetStaticPaths } from 'astro';
+import PageFrame from '~/components/PageFrame.astro';
+import PublicationView from '~/components/PublicationView.astro';
+import BareLayout from '~/layouts/BareLayout.astro';
+import { publications } from '~/lib/publications';
+
+export const getStaticPaths = (() => {
+  return publications.map((publication) => ({
+    params: { id: publication.id },
+    props: { publication },
+  }));
+}) satisfies GetStaticPaths;
+
+const { publication } = Astro.props;
+const description = publication.description[0] ?? publication.meta;
+---
+
+<BareLayout title={`${publication.name} — Publication`} description={description}>
+  <PageFrame chrome="light" topRight={publication.name} current="work" back />
+  <PublicationView publication={publication} />
+</BareLayout>

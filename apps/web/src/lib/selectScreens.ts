@@ -211,7 +211,7 @@ export const selectScreensProjects: ScreensProject[] = [
     name: 'Dialog for Data',
     meta: 'Accenture · Solo Designer · 2024 · Concept and Workshop Demo',
     skills: [
-      'Conversational AI',
+      'Conversational BI',
       'Prototyping',
       'Human-AI Trust',
       'Systems Thinking',

@@ -26,3 +26,17 @@ export interface GalleryScreensNode {
   skills: string[];
   anchorId?: string;
 }
+
+/**
+ * A publication satellite — gets its own square node. Opens with the same
+ * in-place reveal as a screens node, onto the same light reading surface.
+ * `anchorId` (a `GalleryProject.id`) draws a connecting line to the project
+ * this research became a product for, same as `GalleryScreensNode`.
+ */
+export interface GalleryPublication {
+  id: string;
+  href: string;
+  name: string;
+  skills: string[];
+  anchorId?: string;
+}

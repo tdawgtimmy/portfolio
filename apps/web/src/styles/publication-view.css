@@ -1,0 +1,214 @@
+/**
+ * Publication reading page: a sticky intro column beside a framed PDF
+ * preview. Mirrors select-screens.css's layout and tokens closely — same
+ * light reading surface, same sticky-left/scrolling-right split.
+ *
+ * Plain CSS, not a scoped <style>, for the same reason as select-screens.css:
+ * the gallery lifts a publication node's own page into itself and injects
+ * this markup on the home page, where PublicationView.astro never renders
+ * server-side — a scoped style would only ship on the standalone page.
+ */
+
+.pd-page {
+  background: var(--color-pv-cs-bg);
+  color: var(--color-pv-ink-on-light);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+}
+
+.pd-layout {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 16vh 5vw 14vh;
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 6vw;
+  align-items: start;
+}
+
+.pd-intro {
+  position: sticky;
+  top: 16vh;
+}
+
+.pd-kicker {
+  font-family: var(--font-label);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #2f4a3f;
+  margin-bottom: 1.25rem;
+}
+
+.pd-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(28px, 2.6vw, 40px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.75rem;
+}
+
+.pd-meta {
+  font-family: var(--font-label);
+  font-size: 12px;
+  color: var(--color-pv-muted-on-light);
+  letter-spacing: 0.04em;
+  margin-bottom: 2rem;
+}
+
+.pd-intro-para {
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--color-pv-muted-on-light);
+  margin: 0 0 1.1rem;
+}
+
+.pd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 2rem;
+}
+
+.pd-action {
+  font-family: var(--font-label);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  color: var(--color-pv-ink-on-light);
+  border: 1px solid var(--color-pv-cs-border);
+  padding: 10px 16px;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+.pd-action:hover {
+  border-color: #2f4a3f;
+  color: #2f4a3f;
+}
+.pd-action-primary {
+  background: #2f4a3f;
+  color: #fff;
+  border-color: #2f4a3f;
+}
+.pd-action-primary:hover {
+  background: #263b32;
+  color: #fff;
+  border-color: #263b32;
+}
+
+.pd-preview {
+  margin: 0;
+}
+.pd-preview-frame {
+  position: relative;
+  padding: 12px;
+}
+.pd-corner {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 0 solid #2f4a3f;
+}
+.pd-corner-tl {
+  top: 0;
+  left: 0;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+.pd-corner-tr {
+  top: 0;
+  right: 0;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+.pd-corner-br {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+
+.pd-embed {
+  display: block;
+  width: 100%;
+  /* Derived from .pd-layout's own 16vh/14vh top/bottom padding plus this
+     frame's 12px*2 padding, so the embed's bottom edge actually lands at
+     the page's bottom padding line instead of past it, under the fixed
+     bottom chrome nav (see PageFrame.astro) — a flat 82vh ignored that
+     budget entirely and ran the PDF controls under the nav. */
+  height: calc(100vh - 16vh - 14vh - 24px);
+  min-height: 480px;
+  background: var(--color-pv-cs-surface);
+  border: 1px solid var(--color-pv-cs-border);
+}
+.pd-embed-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 2rem;
+  font-size: 15px;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--color-pv-muted-on-light);
+}
+.pd-embed-fallback a {
+  color: #2f4a3f;
+}
+
+.pd-thumb-link {
+  display: block;
+}
+.pd-thumb {
+  object-fit: contain;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+.pd-thumb-link:hover .pd-thumb,
+.pd-thumb-link:focus-visible .pd-thumb {
+  opacity: 0.9;
+}
+
+.pd-external {
+  border: 1px solid var(--color-pv-cs-border);
+  background: var(--color-pv-cs-surface);
+  padding: 4rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  text-align: center;
+  min-height: 320px;
+}
+.pd-external-text {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--color-pv-muted-on-light);
+  max-width: 40ch;
+  margin: 0;
+}
+.pd-external-link {
+  font-family: var(--font-label);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: #2f4a3f;
+  text-decoration: none;
+  border-bottom: 1px solid #2f4a3f;
+  padding-bottom: 2px;
+}
+
+@media (max-width: 900px) {
+  .pd-layout {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+  .pd-intro {
+    position: static;
+  }
+  .pd-embed {
+    height: 70vh;
+  }
+}

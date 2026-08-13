@@ -4,6 +4,7 @@ import type { GetStaticPaths } from 'astro';
 import PageFrame from '~/components/PageFrame.astro';
 import ProjectView from '~/components/ProjectView.astro';
 import BareLayout from '~/layouts/BareLayout.astro';
+import { publications } from '~/lib/publications';
 import { urlFor } from '~/lib/sanity/image';
 
 export const getStaticPaths = (async () => {
@@ -14,8 +15,30 @@ export const getStaticPaths = (async () => {
   }));
 }) satisfies GetStaticPaths;
 
-const { project } = Astro.props;
-const socialImage = project.cover ? urlFor(project.cover, { width: 1200, height: 630 }) : undefined;
+const { project: baseProject } = Astro.props;
+const socialImage = baseProject.cover
+  ? urlFor(baseProject.cover, { width: 1200, height: 630 })
+  : undefined;
+
+// A publication whose research became this project (see `anchorId` in
+// publications.ts) gets a "See Paper" CTA alongside the project's own
+// links — derived here rather than stored in Sanity, since the
+// relationship is already fully expressed on the publication's side.
+const relatedPublication = publications.find((p) => p.anchorId === baseProject.slug);
+const project = relatedPublication
+  ? {
+      ...baseProject,
+      links: [
+        ...baseProject.links,
+        {
+          label: 'See Paper',
+          url: `/work/publications/${relatedPublication.id}/`,
+          external: false,
+          newTab: false,
+        },
+      ],
+    }
+  : baseProject;
 ---
 
 <BareLayout

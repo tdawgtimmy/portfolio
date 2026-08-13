@@ -8,7 +8,7 @@
 
 export interface ForceNode {
   id: string;
-  kind: 'project' | 'skill' | 'screens';
+  kind: 'project' | 'skill' | 'screens' | 'publication';
   radius: number;
   x: number;
   y: number;
@@ -47,6 +47,8 @@ export class ForceGraph {
   alpha = 1;
   private centerX: number;
   private centerY: number;
+  private centerXFrac: number;
+  private centerYFrac: number;
   private chargeStrength: (node: ForceNode) => number;
   private linkDistance: (source: ForceNode, target: ForceNode) => number;
   private linkStrength: number;
@@ -56,18 +58,27 @@ export class ForceGraph {
   constructor(nodes: ForceNode[], links: ForceLink[], options: ForceGraphOptions) {
     this.nodes = nodes;
     this.links = links;
-    this.centerX = options.width * (options.centerX ?? 0.5);
-    this.centerY = options.height * (options.centerY ?? 0.5);
+    this.centerXFrac = options.centerX ?? 0.5;
+    this.centerYFrac = options.centerY ?? 0.5;
+    this.centerX = options.width * this.centerXFrac;
+    this.centerY = options.height * this.centerYFrac;
     this.chargeStrength =
       options.chargeStrength ??
-      ((n) => (n.kind === 'project' ? -1300 : n.kind === 'screens' ? -420 : -340));
+      ((n) =>
+        n.kind === 'project'
+          ? -1300
+          : n.kind === 'screens'
+            ? -420
+            : n.kind === 'publication'
+              ? -380
+              : -340);
+    const isSatellite = (n: ForceNode) => n.kind === 'screens' || n.kind === 'publication';
     this.linkDistance =
       options.linkDistance ??
       ((a, b) =>
-        (a.kind === 'project' && b.kind === 'screens') ||
-        (a.kind === 'screens' && b.kind === 'project')
+        (a.kind === 'project' && isSatellite(b)) || (isSatellite(a) && b.kind === 'project')
           ? 220
-          : a.kind === 'screens' || b.kind === 'screens'
+          : isSatellite(a) || isSatellite(b)
             ? 170
             : a.kind === 'project' || b.kind === 'project'
               ? 230
@@ -183,6 +194,16 @@ export class ForceGraph {
 
     this.alpha += (0 - this.alpha) * this.alphaDecay;
     return this.alpha >= DEFAULT_ALPHA_MIN;
+  }
+
+  /** Recomputes the center point (kept at the same width/height fraction the
+   * graph was constructed with) after a viewport resize, so the centering
+   * force pulls toward where the layout should actually converge rather than
+   * the stale point from the previous size. Doesn't touch node positions
+   * itself — pair with bumping `alpha` so the sim actually moves toward it. */
+  resize(width: number, height: number): void {
+    this.centerX = width * this.centerXFrac;
+    this.centerY = height * this.centerYFrac;
   }
 
   /** Runs up to `n` synchronous ticks (e.g. to pre-converge before first paint). */

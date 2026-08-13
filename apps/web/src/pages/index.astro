@@ -3,7 +3,8 @@ import { getCollection } from 'astro:content';
 import Gallery from '~/components/Gallery.astro';
 import { site } from '~/config';
 import BareLayout from '~/layouts/BareLayout.astro';
-import type { GalleryProject, GalleryScreensNode } from '~/lib/gallery-types';
+import type { GalleryProject, GalleryPublication, GalleryScreensNode } from '~/lib/gallery-types';
+import { publications as publicationEntries } from '~/lib/publications';
 import { isSanityConfigured } from '~/lib/sanity/client';
 import { selectScreensProjects } from '~/lib/selectScreens';
 
@@ -33,12 +34,20 @@ const screens: GalleryScreensNode[] = selectScreensProjects.map((sp) => ({
   skills: sp.skills,
   anchorId: projectIds.has(sp.id) ? sp.id : undefined,
 }));
+
+const publications: GalleryPublication[] = publicationEntries.map((p) => ({
+  id: p.id,
+  href: `/work/publications/${p.id}/`,
+  name: p.name,
+  skills: p.skills,
+  anchorId: p.anchorId && projectIds.has(p.anchorId) ? p.anchorId : undefined,
+}));
 ---
 
 <BareLayout title={site.name} description={site.description}>
   {
     projects.length > 0 ? (
-      <Gallery projects={projects} screens={screens} />
+      <Gallery projects={projects} screens={screens} publications={publications} />
     ) : (
       <div class="pv-empty">
         <h1>{site.name}</h1>

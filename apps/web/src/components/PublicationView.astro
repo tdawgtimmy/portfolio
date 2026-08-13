@@ -1,0 +1,144 @@
+---
+/**
+ * A publication: a sticky intro column (name, meta, rewritten abstract,
+ * download/live links) beside a framed PDF preview — the same left/right
+ * split as `SelectScreensView.astro`.
+ *
+ * Rendered server-side on /work/publications/<id>/. The gallery opens a
+ * publication node the same way it opens a screens node: fetching that page
+ * and lifting this element out of it, so everything here must be real HTML
+ * that stands on its own — no styling in a scoped <style> (see
+ * publication-view.css), and no control that only works once JS has run.
+ */
+import type { Publication } from '~/lib/publications';
+import '~/styles/publication-view.css';
+
+interface Props {
+  publication: Publication;
+}
+
+const { publication } = Astro.props;
+---
+
+<div class="pd-page" data-publication-view>
+  <div class="pd-layout">
+    <div class="pd-intro">
+      <div class="pd-kicker">
+        Publication · {publication.num}/{publication.total}
+      </div>
+      <h1 class="pd-title">{publication.name}</h1>
+      <div class="pd-meta">{publication.meta}</div>
+      {publication.description.map((para) => <p class="pd-intro-para">{para}</p>)}
+
+      <div class="pd-actions">
+        {
+          publication.pdfPath && (
+            <a href={publication.pdfPath} download class="pd-action pd-action-primary">
+              Download PDF ↓
+            </a>
+          )
+        }
+        {
+          publication.externalUrl && (
+            <a
+              href={publication.externalUrl}
+              target="_blank"
+              rel="noopener"
+              class="pd-action pd-action-primary"
+            >
+              Read the paper ↗
+            </a>
+          )
+        }
+        {
+          publication.liveUrl && (
+            <a href={publication.liveUrl} target="_blank" rel="noopener" class="pd-action">
+              View Demo ↗
+            </a>
+          )
+        }
+        {
+          publication.anchorId && (
+            <a href={`/work/${publication.anchorId}/`} class="pd-action">
+              See Case Study →
+            </a>
+          )
+        }
+      </div>
+    </div>
+
+    <div class="pd-body">
+      {
+        publication.pdfPath ? (
+          <div class="pd-preview">
+            <div class="pd-preview-frame">
+              <span class="pd-corner pd-corner-tl" />
+              <span class="pd-corner pd-corner-tr" />
+              <span class="pd-corner pd-corner-br" />
+              <object
+                data={`${publication.pdfPath}#view=FitH`}
+                type="application/pdf"
+                class="pd-embed"
+                aria-label={`Preview of ${publication.name}`}
+              >
+                <p class="pd-embed-fallback">
+                  Your browser can't preview this PDF inline.{' '}
+                  <a href={publication.pdfPath}>Open it directly</a>.
+                </p>
+              </object>
+            </div>
+          </div>
+        ) : publication.thumbnailPath ? (
+          <div class="pd-preview">
+            <div class="pd-preview-frame">
+              <span class="pd-corner pd-corner-tl" />
+              <span class="pd-corner pd-corner-tr" />
+              <span class="pd-corner pd-corner-br" />
+              {publication.externalUrl ? (
+                <a
+                  href={publication.externalUrl}
+                  target="_blank"
+                  rel="noopener"
+                  class="pd-thumb-link"
+                  aria-label={`Read ${publication.name} at the source`}
+                >
+                  <img
+                    src={publication.thumbnailPath}
+                    alt={`Cover preview of ${publication.name}`}
+                    class="pd-embed pd-thumb"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </a>
+              ) : (
+                <img
+                  src={publication.thumbnailPath}
+                  alt={`Cover preview of ${publication.name}`}
+                  class="pd-embed pd-thumb"
+                  loading="lazy"
+                  decoding="async"
+                />
+              )}
+            </div>
+          </div>
+        ) : (
+          <div class="pd-external">
+            <p class="pd-external-text">
+              This one's hosted elsewhere — no local copy to preview here.
+            </p>
+            {publication.externalUrl && (
+              <a
+                href={publication.externalUrl}
+                target="_blank"
+                rel="noopener"
+                class="pd-external-link"
+              >
+                Read it at the source ↗
+              </a>
+            )}
+          </div>
+        )
+      }
+    </div>
+  </div>
+</div>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 826 1070" role="img" aria-labelledby="title desc">
+  <title id="title">Understanding Alliance Portfolios Using Visual Analytics</title>
+  <desc id="desc">Static cover-style preview standing in for the paper's PDF, which is hosted externally.</desc>
+  <rect x="0" y="0" width="826" height="1070" fill="#e9e6dd" />
+  <rect x="1" y="1" width="824" height="1068" fill="none" stroke="#d9d6ca" stroke-width="2" />
+  <rect x="0" y="0" width="826" height="10" fill="#2f4a3f" />
+
+  <text x="70" y="96" font-family="'JetBrains Mono', monospace" font-size="14" letter-spacing="2"
+    fill="#2f4a3f">PUBLICATION</text>
+
+  <text font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="40" fill="#1f231f">
+    <tspan x="68" y="182">Understanding Alliance</tspan>
+    <tspan x="68" y="232">Portfolios Using Visual</tspan>
+    <tspan x="68" y="282">Analytics</tspan>
+  </text>
+
+  <text x="70" y="332" font-family="'JetBrains Mono', monospace" font-size="17" fill="#5c6058">
+    Basole, Major &amp; Srinivasan
+  </text>
+  <text x="70" y="360" font-family="Georgia, serif" font-style="italic" font-size="15" fill="#5c6058">
+    ACM Transactions on Management Information Systems &#183; 2017
+  </text>
+
+  <line x1="70" y1="400" x2="756" y2="400" stroke="#d9d6ca" stroke-width="1.5" />
+
+  <g fill="#d9d6ca">
+    <rect x="70" y="436" width="612" height="9" rx="4" />
+    <rect x="70" y="466" width="560" height="9" rx="4" />
+    <rect x="70" y="496" width="600" height="9" rx="4" />
+    <rect x="70" y="526" width="486" height="9" rx="4" />
+    <rect x="70" y="566" width="612" height="9" rx="4" />
+    <rect x="70" y="596" width="540" height="9" rx="4" />
+    <rect x="70" y="626" width="600" height="9" rx="4" />
+    <rect x="70" y="656" width="420" height="9" rx="4" />
+    <rect x="70" y="696" width="612" height="9" rx="4" />
+    <rect x="70" y="726" width="576" height="9" rx="4" />
+    <rect x="70" y="756" width="600" height="9" rx="4" />
+    <rect x="70" y="786" width="462" height="9" rx="4" />
+    <rect x="70" y="826" width="612" height="9" rx="4" />
+    <rect x="70" y="856" width="504" height="9" rx="4" />
+  </g>
+
+  <rect x="716" y="1006" width="40" height="40" fill="#2f4a3f" />
+  <text x="736" y="1032" font-family="'JetBrains Mono', monospace" font-size="12" fill="#e9e6dd"
+    text-anchor="middle">PDF</text>
+</svg>
