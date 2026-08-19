@@ -40,8 +40,8 @@ export const publications: Publication[] = [
     meta: 'IEEE Computer Graphics and Applications · Basole & Major · 2024',
     skills: ['Data Visualization', 'Conversational BI', 'Human-AI Trust'],
     description: [
-      "When generative AI started taking off, the obvious question for anyone in visualization was: does this replace what we do? This piece is an attempt to answer that in a disciplined way. Instead of a yes-or-no take, we walked through the actual stages of building a visualization — framing the problem, wrangling data, choosing a representation, building it, and putting it in front of people — and looked at where generative AI pulls real weight, where it's promising but still shaky, and where it just doesn't fit the job.",
-      "The short version: it's a strong co-creator for some stages and a poor substitute for others.",
+      'When generative AI started taking off, I was frequently asked by BI practitioners: does this replace what we do? This paper takes readers through the end-to-end visualization lifecycle and outlines the opportunities and challenges for AI to impact not only what visualization creators do, but also what visualization consumers can do.',
+      'This content has served as the backbone for training and upskilling the Visualization & Interaction Science practice at Accenture. And while we have seen tremendous progress in AI tool capabilities for working with data and data visualizations, I would argue that they still fall under the buckets outlined in this paper. It has become my most cited work.',
     ],
     pdfPath: '/Generative_AI_for_Visualization_Opportunities_and_Challenges.pdf',
   },
@@ -56,8 +56,8 @@ export const publications: Publication[] = [
     skills: [],
     anchorId: 'graphicle',
     description: [
-      'Most real-world data is both attribute-rich and relational at once — you need to know what something is and how it connects to make sense of it. Most visualization tools make you pick one lens: explore the records, or explore the network, not both. Graphicle is a system built to blend the two, so a unit view (filtering and browsing individual records) and a network view (following connections, seeing structure) share the same canvas instead of living in separate tools.',
-      'We built and tested it on a real dataset of physician referral networks, and it holds up as a way to move fluidly between "what is this" and "what is it connected to" without losing your place.',
+      'Most real-world data is both attribute-rich and relational. However, many visualization tools focus on either exploring records and attributes or exploring networks, but not both. Graphicle is a system built to blend the two, so a unit view (filtering and browsing individual records) and a network view (following connections, seeing structure) share the same canvas instead of living in separate tools. It also includes widgets focused around the importance of understanding context while exploring data.',
+      'The Graphicle system was both fun to design and build. It required good software pattern discipline and cleverness to allow tens of thousands of nodes edges to be displayed on the canvas at the same time. I am currently rebuilding the system on a modern front-end stack, implementing a WebGL renderer, and designing and building an AI layer for natural language queries and insights. To be frank, data exploration has become less important in the age of AI and I want to sharpen my skills in Human-AI Interaction and systems.',
     ],
     pdfPath:
       '/Graphicle_Exploring_Units_Networks_and_Contextin_a_Blended_Visualization_Approach.pdf',
@@ -71,8 +71,8 @@ export const publications: Publication[] = [
     meta: 'Georgia Institute of Technology · Edwards, Britton & Major · unpublished manuscript, 2018',
     skills: ['Prototyping', 'Data Visualization'],
     description: [
-      "Line charts are easy to read but awkward to query — you're usually stuck either setting explicit constraints or pointing at an example, neither of which matches how casually people actually poke around time-series data. Query-by-sketch (draw the shape you're looking for) is a better fit, but on its own it doesn't handle the fact that people draw curves imprecisely: they exaggerate big moves, flatten small ones, and add noise without meaning to.",
-      'InterSketch tackles that by giving sketching a real toolkit of touch interactions for editing and refining a query in place, instead of treating the first stroke as final. We built it out as a working tool and ran it through a real usage scenario to see what held up.',
+      "I always enjoy spending time in the details of interaction and data visualization, hoping to find something novel to experiment on. And in this case, my research partner and I looked at the wave of personal health data and applications enabled by mobile devices and felt there was a need for more straightforward, casual ways to filter timelines using touch gestures. Query-by-sketch (draw the shape you're looking for) was a promising fit, but prior work was limited in the functionality it provided and the challenges it addressed.",
+      'InterSketch tackles those shortcomings by giving query-by-sketch a broader set of touch interactions for editing and refining a query in place. We built it out as a working tool and ran it through a real usage scenario to see what worked.',
     ],
     pdfPath: '/InterSketch_Short_Paper.pdf',
     liveUrl: 'https://intersketch.tmajor.design',
@@ -85,8 +85,8 @@ export const publications: Publication[] = [
     meta: 'ACM Transactions on Management Information Systems · Basole, Major & Srinivasan · 2017',
     skills: ['Data Visualization'],
     description: [
-      "Companies don't grow alone — they partner, and a firm's web of alliances says a lot about where it's headed. The problem is that alliance data is messy: spread across time, geography, and however many dimensions of who's working with whom on what. We worked directly with senior executives to figure out what they actually needed to see, then built an interactive visualization system that moves between the big picture patterns across a firm's whole alliance portfolio and the specific deal: who, when, where.",
-      'It supports both a sequential and a timeline view, layered filters that narrow as you go, and the ability to stack multiple portfolios side by side to compare them directly.',
+      "Understanding a firm's relationship portfolio and the strategy underlying its evolution is difficult given the multi-dimensional, temporal, and geospatial nature of the data. However, such a problem space drew me in. The result was a novel interactive visualization system that allows both systemic (macro) and detailed (micro) insights across sequences and time.",
+      'The end-to-end design and development process for this was fulfilling for my "both-sided" brain. We worked with senior executives to gather requirements, sketched out visual representations for the data and settled on a pixel-based version, and even got into Markov chains and how they could be represented. I led the design and was the sole developer.',
     ],
     externalUrl: 'https://dl.acm.org/doi/pdf/10.1145/3086308',
     thumbnailPath: '/alliance-portfolios-thumb.svg',
@@ -103,8 +103,8 @@ export const publications: Publication[] = [
     skills: [],
     anchorId: 'fortune-analytics',
     description: [
-      "Ask a generic chatbot how a sector is trending this quarter and you'll get something plausible-sounding and probably wrong. FALM (Fortune Analytics Language Model) is built specifically for business and media questions, backed by a knowledge base drawn from real professional journalism instead of the open web. Ask it something and it pulls together market trends, company performance, and expert commentary — and can turn a plain-language question straight into a chart.",
-      "Most of the work went into trust: reasoning that's aware of when something happened rather than just what, tracking how a topic shifts over time instead of answering as a single snapshot, and requiring every claim to trace back to a real source. This was one of the larger cross-team papers I contributed to — around 25 co-authors across research, design, and Fortune Media.",
+      'After ChatGPT disrupted the way we work with information, companies quickly moved to capitalize on the promise of LLMs. However, ensuring LLMs provide correct answers tuned to a specific data set or business context requires work. And at the time this project kicked off, how LLMs could generate charts and graphs was still an open area of research. FALM (Fortune Analytics Language Model) was built specifically for business and media questions, backed by a knowledge base drawn from real professional journalism instead of the open web, and was designed to turn data-related questions into a chart.',
+      'I was the workstream lead for the visualization aspect of this product. Most of the work went into two activites. One: teaching the project team and the model what a "golden" answer should look like in response to a data-focused query. Two: designing the AI behavior and UI elements that properly sustain a user\'s trust when a chatbox invites a user to ask anything they would like. This tension between the ambiguity of natural language and specificity needed for data queries still exists.',
     ],
     externalUrl: 'https://arxiv.org/pdf/2406.06559',
     thumbnailPath: '/falm-thumb.svg',
