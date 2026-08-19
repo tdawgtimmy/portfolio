@@ -69,7 +69,7 @@ export const PROJECTS_QUERY = groq`
       ...,
       _type == "caseStudyFigure" => { image{${IMAGE_FRAGMENT}} },
       _type == "caseStudyFigurePair" => { first{${IMAGE_FRAGMENT}}, second{${IMAGE_FRAGMENT}} },
-      _type == "image" => { ${IMAGE_FRAGMENT} }
+      _type == "richImage" => { ${IMAGE_FRAGMENT} }
     }, [])
   }
 `;

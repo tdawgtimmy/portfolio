@@ -73,6 +73,15 @@ Put the project ID it prints into `.env` as both `PUBLIC_SANITY_PROJECT_ID` and
 pnpm dev:studio           # http://localhost:3333
 ```
 
+The repo keeps a single `.env` at the root, but the Sanity CLI only looks inside
+`apps/studio`. The Studio's scripts bridge that with Node's
+`--env-file-if-exists=../../.env`, which puts `SANITY_STUDIO_*` into the real
+environment before the CLI starts. That is the only place it can go: the Studio
+bundles `sanity.config.ts` for the browser, so the config cannot read a file
+itself, and Vite inlines those variables from the environment at server start —
+anything a config module assigns to `process.env` is too late. Real environment
+variables still take precedence, so CI, which sets them directly, is unaffected.
+
 For deployments, set these as **repository variables** (not secrets — they are public
 identifiers) in GitHub: `PUBLIC_SANITY_PROJECT_ID`, `PUBLIC_SANITY_DATASET`,
 `PUBLIC_SITE_URL`.

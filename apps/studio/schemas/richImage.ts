@@ -24,7 +24,9 @@ export const richImage = defineType({
       name: 'caption',
       title: 'Caption',
       type: 'string',
-      description: 'Optional. Shown beneath the image.',
+      description:
+        'Optional. Shown beneath the image for a cover or an image placed directly in the case study body. ' +
+        'Inside a Figure or Figure pair it is ignored — those carry their own caption.',
     }),
   ],
   preview: {

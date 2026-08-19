@@ -4,11 +4,12 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "sanity dev --port 3333",
-    "build": "sanity build",
-    "deploy": "sanity deploy",
+    "sanity": "node --env-file-if-exists=../../.env ./node_modules/sanity/bin/sanity",
+    "dev": "pnpm run sanity dev --port 3333",
+    "build": "pnpm run sanity build",
+    "deploy": "pnpm run sanity deploy",
     "typecheck": "tsc --noEmit",
-    "typegen": "sanity schema extract && sanity typegen generate"
+    "typegen": "pnpm run sanity schema extract && pnpm run sanity typegen generate"
   },
   "dependencies": {
     "@sanity/icons": "^3.7.0",

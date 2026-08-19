@@ -1,4 +1,3 @@
-import './load-env';
 import { defineCliConfig } from 'sanity/cli';
 
 export default defineCliConfig({

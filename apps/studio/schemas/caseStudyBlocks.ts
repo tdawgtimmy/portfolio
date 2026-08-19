@@ -58,7 +58,8 @@ export const caseStudyFigure = defineType({
       name: 'image',
       type: 'richImage',
       description:
-        'Optional while the illustration is being made — until then the frame renders as a labelled placeholder at the aspect ratio below.',
+        'Optional while the illustration is being made — until then the frame renders as a labelled placeholder at the aspect ratio below. ' +
+        "Fill in this image's alt text, but leave its caption empty — a figure is captioned by the Caption field below, and the image's own caption is not rendered here.",
     }),
     defineField({
       name: 'aspectRatio',
@@ -106,12 +107,16 @@ export const caseStudyFigurePair = defineType({
       name: 'first',
       title: 'First (left)',
       type: 'richImage',
+      description:
+        "Alt text is required. Leave this image's caption empty — the pair shares the single Caption field below.",
       validation: (rule) => rule.required(),
     }),
     defineField({
       name: 'second',
       title: 'Second (right)',
       type: 'richImage',
+      description:
+        "Alt text is required. Leave this image's caption empty — the pair shares the single Caption field below.",
       validation: (rule) => rule.required(),
     }),
     defineField({

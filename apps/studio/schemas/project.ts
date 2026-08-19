@@ -144,7 +144,11 @@ export const project = defineType({
         defineArrayMember({ type: 'caseStudyFigure' }),
         defineArrayMember({ type: 'caseStudyFigurePair' }),
         defineArrayMember({ type: 'caseStudyNote' }),
-        defineArrayMember({ type: 'richImage', name: 'image' }),
+        // No `name` here. An array member's name becomes the stored `_type`,
+        // and Sanity rejects a member named after a built-in type — `image`
+        // was one. Unnamed, these store as `richImage`, which is what the
+        // GROQ body projection and the renderer's type map both key off.
+        defineArrayMember({ type: 'richImage' }),
       ],
     }),
     defineField({
@@ -179,7 +183,7 @@ export const project = defineType({
       name: 'screenshots',
       type: 'array',
       group: 'media',
-      of: [defineArrayMember({ type: 'richImage', name: 'image' })],
+      of: [defineArrayMember({ type: 'richImage' })],
     }),
     defineField({
       name: 'fullWriteupUrl',

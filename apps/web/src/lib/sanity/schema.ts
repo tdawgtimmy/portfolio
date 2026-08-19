@@ -27,7 +27,12 @@ function nullish<T extends z.ZodTypeAny>(schema: T) {
 }
 
 export const sanityImageSchema = z.object({
-  _type: z.literal('image').optional(),
+  /**
+   * An image field stores `_type: 'image'`, but the same shape arriving as an
+   * array member stores the member's type name instead. Not worth pinning to
+   * a literal — nothing here branches on it.
+   */
+  _type: z.string().optional(),
   asset: z.object({
     _ref: z.string().optional(),
     _id: z.string().optional(),
