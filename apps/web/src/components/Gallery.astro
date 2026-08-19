@@ -100,6 +100,7 @@ const { projects, screens, publications } = Astro.props;
         class="pv-legend-item"
         data-pv-legend="project"
         aria-label="Highlight case study nodes"
+        aria-pressed="false"
       >
         <span class="pv-legend-circle"></span>
         case study
@@ -109,6 +110,7 @@ const { projects, screens, publications } = Astro.props;
         class="pv-legend-item"
         data-pv-legend="screens"
         aria-label="Highlight product screens nodes"
+        aria-pressed="false"
       >
         <span class="pv-legend-diamond"></span>
         product screens
@@ -118,6 +120,7 @@ const { projects, screens, publications } = Astro.props;
         class="pv-legend-item"
         data-pv-legend="publication"
         aria-label="Highlight publication nodes"
+        aria-pressed="false"
       >
         <span class="pv-legend-square"></span>
         publication
@@ -541,11 +544,20 @@ const { projects, screens, publications } = Astro.props;
     padding: 2px;
     margin: 0;
     cursor: pointer;
-    transition: color 0.2s ease;
+    transition:
+      color 0.2s ease,
+      opacity 0.25s ease;
   }
   .pv-legend-item:hover,
-  .pv-legend-item:focus-visible {
+  .pv-legend-item:focus-visible,
+  .pv-legend-item.pv-locked {
     color: var(--color-pv-ink-on-light);
+  }
+  /* The legend fades with the graph it describes, so hovering or locking one
+     entry reads as one gesture across both. Text at the nodes' 0.16 would be
+     illegible rather than merely recessive, hence the gentler value. */
+  .pv-legend-item.pv-dim {
+    opacity: 0.32;
   }
   .pv-legend-item:focus-visible {
     outline: 2px solid var(--color-pv-sig-blue);

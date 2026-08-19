@@ -124,3 +124,60 @@ test('RSS feed is served and well-formed', async ({ request }) => {
   expect(response.status()).toBe(200);
   expect(await response.text()).toContain('<rss');
 });
+
+test.describe('gallery legend highlight lock', () => {
+  // Hover has no equivalent on the touch layout, where the graph never runs
+  // at all — the lock is a pointer-driven affordance for the desktop graph.
+  test.skip(({ isMobile }) => Boolean(isMobile), 'pointer hover only');
+
+  const caseStudyLegend = 'Highlight case study nodes';
+
+  test('a legend entry locks its kind lit, and hover still overrides it', async ({ page }) => {
+    await page.goto('/');
+    const legend = page.getByRole('button', { name: caseStudyLegend });
+    const project = page.locator('.pv-node').first();
+    const screensNode = page.locator('.pv-screens-node').first();
+    const heading = page.getByRole('heading', { name: 'Selected work' });
+
+    // Hover alone is transient: it dims the other kinds, and gives it all
+    // back the moment the pointer leaves.
+    await legend.hover();
+    await expect(screensNode).toHaveClass(/pv-dim/);
+    await expect(project).not.toHaveClass(/pv-dim/);
+    await heading.hover();
+    await expect(screensNode).not.toHaveClass(/pv-dim/);
+
+    // Clicking locks it, and it survives the pointer leaving.
+    await legend.click();
+    await expect(legend).toHaveAttribute('aria-pressed', 'true');
+    await heading.hover();
+    await expect(screensNode).toHaveClass(/pv-dim/);
+    await expect(project).not.toHaveClass(/pv-dim/);
+
+    // Hovering a node still wins while the lock is on — and the lock is
+    // what the graph falls back to when that hover ends, not a cleared graph.
+    await screensNode.hover();
+    await expect(screensNode).not.toHaveClass(/pv-dim/);
+    await heading.hover();
+    await expect(screensNode).toHaveClass(/pv-dim/);
+    await expect(project).not.toHaveClass(/pv-dim/);
+
+    // A click anywhere but the legend releases it.
+    await heading.click();
+    await expect(legend).toHaveAttribute('aria-pressed', 'false');
+    await expect(screensNode).not.toHaveClass(/pv-dim/);
+  });
+
+  test('clicking the locked entry again releases it', async ({ page }) => {
+    await page.goto('/');
+    const legend = page.getByRole('button', { name: caseStudyLegend });
+    const screensNode = page.locator('.pv-screens-node').first();
+
+    await legend.click();
+    await expect(legend).toHaveAttribute('aria-pressed', 'true');
+    await legend.click();
+    await expect(legend).toHaveAttribute('aria-pressed', 'false');
+    await page.getByRole('heading', { name: 'Selected work' }).hover();
+    await expect(screensNode).not.toHaveClass(/pv-dim/);
+  });
+});

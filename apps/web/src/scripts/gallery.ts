@@ -537,6 +537,9 @@ export function initGallery(
   // Hovering or focusing a project/screens node fades everything except it
   // and the skills it links to, so the shared-skill connections it has are
   // easy to trace in a graph that otherwise has a lot going on at once.
+  // A legend entry does the same at kind level, and can also be clicked to
+  // *lock* that kind lit — see `renderHighlight` below for how the transient
+  // and locked states layer.
   const skillsByNode = new Map<string, Set<string>>();
   function linkSkill(nodeId: string, skillName: string) {
     const set = skillsByNode.get(nodeId) ?? new Set<string>();
@@ -578,9 +581,16 @@ export function initGallery(
     anchorPartner.set(b, a);
   });
 
-  function setHighlight(activeId: string | null) {
+  function applyNodeHighlight(activeId: string | null) {
     const partner = activeId ? anchorPartner.get(activeId) : undefined;
     const isActive = (id: string) => id === activeId || id === partner;
+    // Node ids are `kind:slug` (see the `*NodeId` helpers above), so the
+    // kinds still lit are read straight off the active pair — that keeps the
+    // legend agreeing with the graph while a single node is hovered, rather
+    // than sitting at full strength next to a mostly faded graph.
+    const activeKinds = new Set(
+      [activeId, partner].filter((id): id is string => Boolean(id)).map((id) => id.split(':')[0]),
+    );
     // Two-step network: a screens/publication node anchored to a case study
     // (or the case study itself) lights up its own skills *and* its
     // partner's — hovering "Understanding Alliance Portfolios" should also
@@ -618,13 +628,23 @@ export function initGallery(
       const dim = activeId !== null && !touchesActive;
       line.style.opacity = dim ? '0.02' : '1';
     });
+    legendEls.forEach((el, kind) => {
+      el.classList.toggle('pv-dim', activeId !== null && !activeKinds.has(kind));
+    });
   }
 
+  type NodeKind = 'project' | 'screens' | 'publication';
+  const legendEls = new Map<NodeKind, HTMLElement>();
+  root.querySelectorAll<HTMLElement>('[data-pv-legend]').forEach((el) => {
+    const kind = el.dataset.pvLegend as NodeKind | undefined;
+    if (kind) legendEls.set(kind, el);
+  });
+
   function bindHighlight(el: HTMLElement, id: string) {
-    el.addEventListener('pointerenter', () => setHighlight(id));
-    el.addEventListener('pointerleave', () => setHighlight(null));
-    el.addEventListener('focus', () => setHighlight(id));
-    el.addEventListener('blur', () => setHighlight(null));
+    el.addEventListener('pointerenter', () => setHoverNode(id));
+    el.addEventListener('pointerleave', () => setHoverNode(null));
+    el.addEventListener('focus', () => setHoverNode(id));
+    el.addEventListener('blur', () => setHoverNode(null));
   }
   projects.forEach((p) => {
     const el = projectEls.get(p.id);
@@ -641,11 +661,10 @@ export function initGallery(
 
   // Hovering/focusing a legend entry highlights every node of that kind at
   // once, rather than a single node and its skills — a coarser, kind-level
-  // version of `setHighlight` above. Skill dots and links fade along with
-  // everything else, since the point here is "what kind is this", not "what
-  // does this connect to".
-  type NodeKind = 'project' | 'screens' | 'publication';
-  function setKindHighlight(kind: NodeKind | null) {
+  // version of `applyNodeHighlight` above. Skill dots and links fade along
+  // with everything else, since the point here is "what kind is this", not
+  // "what does this connect to".
+  function applyKindHighlight(kind: NodeKind | null) {
     projects.forEach((p) => {
       projectEls.get(p.id)?.classList.toggle('pv-dim', kind !== null && kind !== 'project');
     });
@@ -661,17 +680,69 @@ export function initGallery(
     skillLineEls.forEach((line) => {
       line.style.opacity = kind !== null ? '0.02' : '1';
     });
+    legendEls.forEach((el, elKind) => {
+      el.classList.toggle('pv-dim', kind !== null && elKind !== kind);
+    });
   }
 
-  function bindLegendHighlight(el: HTMLElement, kind: NodeKind) {
-    el.addEventListener('pointerenter', () => setKindHighlight(kind));
-    el.addEventListener('pointerleave', () => setKindHighlight(null));
-    el.addEventListener('focus', () => setKindHighlight(kind));
-    el.addEventListener('blur', () => setKindHighlight(null));
+  // Three inputs feed one rendered state, in priority order: a node under
+  // the pointer/focus, a legend entry under the pointer/focus, and — beneath
+  // both — the kind a click on a legend entry has locked on. Transient
+  // hover/focus therefore reads exactly as it always did while it lasts, and
+  // ending it falls back to the lock instead of clearing to nothing.
+  let hoverNodeId: string | null = null;
+  let hoverKind: NodeKind | null = null;
+  let lockedKind: NodeKind | null = null;
+
+  function renderHighlight() {
+    if (hoverNodeId !== null) applyNodeHighlight(hoverNodeId);
+    else if (hoverKind !== null) applyKindHighlight(hoverKind);
+    else applyKindHighlight(lockedKind);
   }
-  root.querySelectorAll<HTMLElement>('[data-pv-legend]').forEach((el) => {
-    const kind = el.dataset.pvLegend as NodeKind | undefined;
-    if (kind) bindLegendHighlight(el, kind);
+
+  function setHoverNode(id: string | null) {
+    hoverNodeId = id;
+    renderHighlight();
+  }
+
+  function setHoverKind(kind: NodeKind | null) {
+    hoverKind = kind;
+    renderHighlight();
+  }
+
+  function setLockedKind(kind: NodeKind | null) {
+    lockedKind = kind;
+    legendEls.forEach((el, elKind) => {
+      el.setAttribute('aria-pressed', String(elKind === kind));
+      el.classList.toggle('pv-locked', elKind === kind);
+    });
+    renderHighlight();
+  }
+
+  legendEls.forEach((el, kind) => {
+    el.addEventListener('pointerenter', () => setHoverKind(kind));
+    el.addEventListener('pointerleave', () => setHoverKind(null));
+    el.addEventListener('focus', () => setHoverKind(kind));
+    el.addEventListener('blur', () => setHoverKind(null));
+    el.addEventListener('click', () => {
+      setLockedKind(lockedKind === kind ? null : kind);
+    });
+  });
+
+  // Anything else on the page releases the lock: a click that didn't land on
+  // a legend entry, or Escape for anyone driving this from the keyboard, who
+  // has no equivalent of "click the background". Bubble phase, so a legend
+  // entry's own handler above has already toggled by the time this runs and
+  // the `closest` check is what keeps it from immediately undoing that.
+  document.addEventListener('click', (event) => {
+    if (lockedKind === null) return;
+    const target = event.target;
+    if (target instanceof Element && target.closest('[data-pv-legend]')) return;
+    setLockedKind(null);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || lockedKind === null) return;
+    setLockedKind(null);
   });
 
   // --- Opening a node -------------------------------------------------------
