@@ -137,10 +137,10 @@ export const selectScreensProjects: ScreensProject[] = [
     num: '01',
     total: '03',
     name: 'Agentic Financial Planning Platform',
-    meta: 'Global Consumer Goods Brand · Lead Designer · 2025–2026',
+    meta: 'Global Consumer Goods Brand · Lead Designer · 2025-2026',
     skills: [],
     intro: [
-      "A sales forecasting and planning platform for a global consumer goods brand. Planners use it to track performance against forecast and plan, work out why the two have diverged, and model what to do about it. Agents run underneath, generating the signals, diagnosing causes, and proposing actions, which added a question on top of the usual ones about what data to show and when: how much of the model's reasoning does a planner need to see before acting on it?",
+      'A sales forecasting and planning platform for a global consumer goods brand. It was designed and built around very common business analytics pattern: determine what is going wrong, why, what should be done, and then validating the expected impact by modeling changes. Today, this process can be supercharged by AI agents. However, integrating them within existing business workflows is not straightforward. As lead designer, I needed solutions to questions such as: How can AI be proactive and augment the planning and forecasting process? When is conversational AI helpful? What is the right interface for AI output that needs to be verifiable?',
     ],
     blocks: [
       {
@@ -155,7 +155,7 @@ export const selectScreensProjects: ScreensProject[] = [
         type: 'screen',
         title: 'Alert detail',
         caption:
-          'Agentic AI makes a pattern in financial planning visible and actionable: alert, root cause, recommendation, simulation, decision. The dialog follows that sequence as tabs. A summary of the alert and why it fired, a diagnosis of the root causes, and recommended actions that can be simulated and promoted to a scenario for fuller modeling.',
+          'Agentic AI can assist in making the alert → root cause → recommendation → simulation → decision loop visible and actionable. The latest signal dialog follows that sequence as tabs: a summary of the alert and why it fired, a diagnosis of the root causes, and recommended actions that can be simulated and promoted to a scenario for fuller modeling.',
         images: [afpModal],
       },
       { type: 'kicker', text: '— Will the solution be effective?' },
@@ -163,7 +163,7 @@ export const selectScreensProjects: ScreensProject[] = [
         type: 'screen',
         title: 'Scenario list',
         caption:
-          'Once more than one person is modeling, there is a risk of somebody circulating an experiment as a decision. Every scenario carries an owner, a source, and a status. A draft looks like a draft.',
+          'Once more than one person is modeling, there is a risk of somebody circulating an experiment as a decision. Every scenario is based on another scenario (either human or system generated), has an owner, and has a status.',
         images: [afpScenarios],
       },
       {
@@ -177,18 +177,18 @@ export const selectScreensProjects: ScreensProject[] = [
         type: 'screen',
         title: 'Results',
         caption:
-          'A scenario is only useful if someone can say why it moved. The chart compares it against the statistical forecast and the plan, and the waterfalls underneath break the difference into drivers (financial users love waterfall charts). Manual adjustments live on their own tab, so the modeled number and the overriding number stay separate.',
+          'Users must be able to determine the reason for differences when modeling different scenarios. The chart compares it against the statistical forecast and the plan, and the waterfalls underneath break the difference into drivers (financial users love their waterfall charts). Manual adjustments are in their own tab, separating the modeled number and the overriding number for a cleaner user experience.',
         images: [afpResults],
       },
       {
         type: 'note',
         label: 'BUILD NOTE',
-        text: 'Components were based on shadcn/ui so engineering could work straight from the file and AI tooling could contribute on both sides of the handoff. The library was chosen for what it would cost to build, not only for how it looked.',
+        text: 'Components were based on shadcn/ui so AI tooling could contribute on both sides of the design and development handoff. I put on my design engineering hat and built the front-end in our production stack against stubbed data so engineering could implement against something already working.',
       },
       { type: 'subhead', text: 'The same platform, configured per engagement' },
       {
         type: 'text',
-        text: 'The pages above are a client-specific build. This one is the foundational design, with stronger emphasis on working with agentic AI directly. It covers different personas: a general manager, a supply planner, and an agentic AI operator.',
+        text: 'The pages above are a client-specific build. This one is the foundational design, with stronger emphasis on working with agentic AI directly through conversation. It covers different personas: a general manager, a supply planner, and an agentic AI operator.',
       },
       {
         type: 'screen',
@@ -218,7 +218,7 @@ export const selectScreensProjects: ScreensProject[] = [
       'End-to-End Design',
     ],
     intro: [
-      'A proof of concept about where human and AI interaction was heading. It demonstrates how responses in a workflow conversation can be treated as distinct objects and used alongside AI to build an action plan that can be shared and questioned later.',
+      'A proof of concept I built about where human and AI interaction was heading. It demonstrates how responses in a workflow conversation can be treated as distinct objects and used alongside AI to build an action plan that can be shared and questioned later.',
       'It follows a fictional VP of supply chain from an alert to a shared action plan.',
       'The general-purpose LLM tools were experimenting with artifact interfaces in 2024 as well. This asked the same question of enterprise operational data, where the artifact has to carry its sourcing and survive being forwarded to someone who was not in the conversation.',
     ],
@@ -227,26 +227,26 @@ export const selectScreensProjects: ScreensProject[] = [
         type: 'screen',
         title: 'Alert and workspace',
         caption:
-          'The work starts before anything is opened. An AI agent watching supply signals, including external ones, raises a notification. Opening it drops the user into a workspace where the situation has already been assembled. The conversation stays on the left and the working area holding generated artifacts stays on the right. Summaries, actions, data, maps, and documents appear in the conversation as interactive chips and cards.',
+          'In the world of AI, work can be continuous and its proactivity allows humans to focus on high-value tasks. An AI agent watching supply signals, including external ones, raises a notification. Opening it drops the user into a workspace where the situation has already been assembled. The conversation stays on the left and the working area holding generated, interactive artifacts stays on the right. Summaries, actions, data, maps, and documents appear in the conversation as interactive chips and cards.',
         images: [dwdAlert, dwdMap1],
       },
       { type: 'kicker', text: '— From answer to artifact' },
       {
         type: 'text',
-        text: 'What comes out is an action plan rather than a message: executive summary, proposed orders, the financial analysis underneath them, and a link back to the workflow that produced it.',
+        text: 'What comes out of dialoging with data is an action plan: executive summary, proposed orders, the financial analysis underneath them, and a link back to the workflow that produced it. This enriches the user experience and ensures recommendations and decisions can be tested and validated against evidence and reasoning.',
       },
       {
         type: 'screen',
         title: 'Gathering evidence',
         caption:
-          'The agent pulls from internal and external sources, including notes left by colleagues. Supporting material arrives as its own citable document with its sources named, rather than as a paragraph in a chat. The exchange runs both ways. The agent offers to widen the search, and the human pushes back with questions about whether the supplier should be kept at all.',
+          'The agent pulls from internal and external sources, including notes left by colleagues. Supporting material arrives as its own citable document with its sources named rather than as a paragraph in a chat. The exchange runs both ways. The agent offers to widen the search, and the human pushes back with questions about whether the supplier should be kept at all.',
         images: [dwdTomford, dwdFactsheet],
       },
       {
         type: 'screen',
         title: 'Creating and sharing an action plan',
         caption:
-          'Everything gathered along the way stays available in the left panel, and the author drags in what they want and rearranges sections to fit the case they are making — human judgment and experience are always given priority. The finished document goes to named colleagues with the workflow attached, so they can query the analysis instead of accepting it.',
+          'Everything gathered along the way stays available in the left panel. The author drags in what they want and rearranges sections to fit the case they are making, giving human judgment and experience the priority. The finished document goes to named colleagues with the workflow attached so they can query the analysis. It is not a static document.',
         images: [dwdInline, dwdShare],
       },
       {
@@ -257,7 +257,7 @@ export const selectScreensProjects: ScreensProject[] = [
       {
         type: 'note',
         label: 'DESIGN NOTE',
-        text: 'This pattern is sometimes labeled Chat+. The infrastructure is arriving in protocols like AG-UI, which connects agentic frontends to agentic backends. However, none of them cover editing, versioning, and permissions on an artifact the user owns.',
+        text: 'This pattern is sometimes labeled Chat+. The technical infrastructure to support it is arriving in protocols like AG-UI and A2UI, which shrink the gaps between UI renderers, agentic frontends, and agentic backends. However, they do not address user experience needs.',
       },
     ],
   },
@@ -275,29 +275,29 @@ export const selectScreensProjects: ScreensProject[] = [
       'End-to-End Design',
     ],
     intro: [
-      'A book-of-business platform for relationship managers at a bank. It shows what they hold, what is worth pursuing, and how they are tracking against their office and their targets.',
-      'The design problem was density. A relationship manager needs their whole book, their open pipeline, and their standing among peers legible at a glance, which is why almost no figure on these screens appears without something to read it against.',
+      'A book-of-business platform for relationship managers at a bank. It shows what they manage, top actions, top opportunities, and performance against their office and their targets.',
+      'Information density was the main design problem. A relationship manager needs their whole book, their open pipeline, and their relative performance relative legible at a glance. I made sure that almost every figure on these screens appears with something to read it against.',
     ],
     blocks: [
       {
         type: 'screen',
         title: 'Overview',
         caption:
-          'The three figures put what the advisor holds beside what the models say is available, so the gap is the first thing on the page. Top Actions mix revenue with relationship management and end with a call to action, which turns the suggestion into a task without leaving the page.',
+          'The gap between holdings and potential upsell/cross-sell is the first thing on the page. Top Actions mix revenue with relationship management and end with a call to action. This turns the suggestion into a task.',
         images: [wOverview],
       },
       {
         type: 'screen',
         title: 'Opportunities',
         caption:
-          'Probability to sell sits between opportunity size and estimated revenue, formatted like every other figure and sortable like every other column. Nothing marks it as a prediction. Above the table, Smart Goals explains its own recommendation, tying a suggested product back to the two metrics it would move.',
+          'Probability to sell sits between opportunity size and estimated revenue, allowing users to prioritize based on that metric. Above the table, Smart Goals explains its own recommendation, tying a suggested product back to the two metrics it would move.',
         images: [wOpps],
       },
       {
         type: 'screen',
         title: 'Performance',
         caption:
-          'Almost no number here stands alone. It is $1.02M and top 20% in the office and top 40% among all RMs, and the product mix is stacked against target, office, region, and national. Relative position is the through line of the whole platform, because it is the comparison advisors actually act on.',
+          'Almost no number here stands alone. It is $1.02M and top 20% in the office and top 40% among all RMs, and the product mix is stacked against target, office, region, and national. Relative positioning is the comparison advisors act on.',
         images: [wPerf],
       },
       {
