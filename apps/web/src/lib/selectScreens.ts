@@ -303,7 +303,7 @@ export const selectScreensProjects: ScreensProject[] = [
       {
         type: 'note',
         label: 'DESIGN NOTE',
-        text: 'Built today, this product would ship with an AI assistant. It would help answer questions these screens do not anticipate.',
+        text: "Built today, this would ship with an AI assistant. Every number here is already positioned against a benchmark, so the assistant's job would be explaining why a number sits where it does and what moves it.",
       },
     ],
   },
