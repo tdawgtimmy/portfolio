@@ -41,6 +41,13 @@ const blocks = project.blocks.map((block: ScreensBlock) => {
       <h1 class="ss-title">{project.name}</h1>
       <div class="ss-meta">{project.meta}</div>
       {project.intro.map((para) => <p class="ss-intro-para">{para}</p>)}
+      {
+        project.caseStudyHref && (
+          <a class="ss-case-link" href={project.caseStudyHref}>
+            View case study ↗
+          </a>
+        )
+      }
     </div>
 
     <div class="ss-body">

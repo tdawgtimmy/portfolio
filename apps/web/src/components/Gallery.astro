@@ -60,9 +60,12 @@ const { projects, screens, publications } = Astro.props;
 
   <div class="pv-gallery" data-pv-gallery>
     <h1 class="pv-gallery-heading">Selected work</h1>
-    <p class="pv-gallery-sub">
-      Case studies and selected screens connected by the skills they share. Click one to view more.
-      Drag one for fun.
+    <p class="pv-gallery-sub pv-gallery-sub-desktop">
+      Case studies, product screens, and publications connected by shared skills. Click one to view
+      more. Drag one for fun.
+    </p>
+    <p class="pv-gallery-sub pv-gallery-sub-mobile">
+      Case studies, product screens, and publications. Select to view more.
     </p>
     <svg class="pv-gallery-svg" data-pv-svg aria-hidden="true"></svg>
     <div class="pv-nodes" data-pv-nodes>
@@ -216,6 +219,9 @@ const { projects, screens, publications } = Astro.props;
     padding: 4px 8px;
     border-radius: 6px;
   }
+  .pv-gallery-sub-mobile {
+    display: none;
+  }
 
   .pv-gallery-svg {
     position: absolute;
@@ -262,6 +268,12 @@ const { projects, screens, publications } = Astro.props;
     padding: 0;
     opacity: 0;
     overflow: visible;
+    /* This layer is full-viewport (`inset: 0`) and sits above the skill
+       graph's own SVG canvas, which is otherwise empty space here — without
+       this, that empty space would swallow every pointer event meant for a
+       skill node's dot, line, or label below it. Each work node opts back
+       into `auto` itself, so its own click/drag/hover handling is unaffected. */
+    pointer-events: none;
   }
   /* Set by the inline script above the instant JS is known to be present —
      hides the no-JS fallback before the graph script has even loaded, let
@@ -298,6 +310,7 @@ const { projects, screens, publications } = Astro.props;
     transform: translate(-50%, -50%);
     touch-action: none;
     z-index: 2;
+    pointer-events: auto;
   }
   /* Sizing the anchor to the dot itself (not the label beneath it) keeps its
      (x,y) — the same point the graph script uses as the skill-line endpoint —
@@ -370,6 +383,7 @@ const { projects, screens, publications } = Astro.props;
     transform: translate(-50%, -50%);
     touch-action: none;
     z-index: 2;
+    pointer-events: auto;
   }
   .pv-nodes[data-laid-out] .pv-screens-name {
     position: absolute;
@@ -430,6 +444,7 @@ const { projects, screens, publications } = Astro.props;
     transform: translate(-50%, -50%);
     touch-action: none;
     z-index: 2;
+    pointer-events: auto;
   }
   .pv-nodes[data-laid-out] .pv-pub-name {
     position: absolute;
@@ -588,6 +603,12 @@ const { projects, screens, publications } = Astro.props;
   @media (max-width: 900px) {
     .pv-gallery-heading {
       font-size: 28px;
+    }
+    .pv-gallery-sub-desktop {
+      display: none;
+    }
+    .pv-gallery-sub-mobile {
+      display: block;
     }
     .pv-node-dot {
       width: 64px;

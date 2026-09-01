@@ -446,14 +446,14 @@ a.pv-outcome:hover::after {
 }
 
 .pv-case-body > * + * {
-  margin-top: 1.4rem;
+  margin-top: 1.75rem;
 }
 
 .pv-case-body p {
   font-size: 17px;
   line-height: 1.75;
   color: #333630;
-  margin: 0;
+  margin-bottom: 0;
 }
 
 .pv-case-body h2 {
@@ -462,7 +462,7 @@ a.pv-outcome:hover::after {
   font-size: 19px;
   letter-spacing: 0.01em;
   color: var(--color-pv-ink-on-light);
-  margin: 3.5rem 0 0;
+  margin: 3rem 0 0;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -482,11 +482,13 @@ a.pv-outcome:hover::after {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-pv-sig-blue-ink);
-  margin: 2.5rem 0 0;
+  margin: 2.25rem 0 0;
 }
 
 .pv-case-body blockquote {
-  margin: 0;
+  margin-bottom: 0;
+  margin-left: 0;
+  margin-right: 0;
   padding-left: 20px;
   border-left: 2px solid var(--color-pv-cs-border);
   font-size: 17px;
@@ -495,7 +497,9 @@ a.pv-outcome:hover::after {
 }
 
 .pv-case-body ul {
-  margin: 0;
+  margin-bottom: 0;
+  margin-left: 0;
+  margin-right: 0;
   padding-left: 1.1rem;
 }
 .pv-case-body li {
@@ -514,7 +518,7 @@ a.pv-outcome:hover::after {
 /* A numbered problem. The number carries the accent; the statement is set
    apart because it is the thing the following prose answers. */
 .pv-problem {
-  margin-top: 4rem;
+  margin-top: 3.25rem;
 }
 .pv-problem-head {
   display: flex;

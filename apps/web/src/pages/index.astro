@@ -27,13 +27,20 @@ const projects: GalleryProject[] = entries.map(({ data }) => ({
 // match a published project's slug (a set can predate — or never get — a
 // full case study). Right now that's true for exactly one of the four.
 const projectIds = new Set(projects.map((p) => p.id));
-const screens: GalleryScreensNode[] = selectScreensProjects.map((sp) => ({
-  id: sp.id,
-  href: `/work/screens/${sp.id}/`,
-  name: sp.name,
-  skills: sp.skills,
-  anchorId: projectIds.has(sp.id) ? sp.id : undefined,
-}));
+// The Agentic Financial Planning Platform screens set is deliberately left
+// off the graph: it has a full case study node already, and the case
+// study's own "VIEW PRODUCT SCREENS" link is the only path to it. The page
+// and its route (still built from the full `selectScreensProjects` list
+// below) are unaffected.
+const screens: GalleryScreensNode[] = selectScreensProjects
+  .filter((sp) => sp.id !== 'agentic-financial-planning')
+  .map((sp) => ({
+    id: sp.id,
+    href: `/work/screens/${sp.id}/`,
+    name: sp.name,
+    skills: sp.skills,
+    anchorId: projectIds.has(sp.id) ? sp.id : undefined,
+  }));
 
 const publications: GalleryPublication[] = publicationEntries.map((p) => ({
   id: p.id,

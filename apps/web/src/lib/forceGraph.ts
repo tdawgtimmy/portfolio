@@ -19,6 +19,14 @@ export interface ForceNode {
    * keeps reacting to it) instead of letting the simulation move it. */
   fx?: number;
   fy?: number;
+  /** Extra clamp margin beyond `radius`, in px, added on each axis when
+   * `clampToBounds` computes how close to an edge this node may sit. For a
+   * node whose rendered footprint reaches past its own circle — a skill
+   * node's label, which can land on either side of the dot — this is the
+   * measured label size, so the label itself (not just the dot) stays clear
+   * of the edge. Defaults to 0, which reproduces the old radius-only clamp. */
+  boundsMarginX?: number;
+  boundsMarginY?: number;
 }
 
 export interface ForceLink {
@@ -222,8 +230,10 @@ export class ForceGraph {
    */
   clampToBounds(width: number, height: number): void {
     for (const node of this.nodes) {
-      node.x = Math.min(width - node.radius, Math.max(node.radius, node.x));
-      node.y = Math.min(height - node.radius, Math.max(node.radius, node.y));
+      const marginX = node.radius + (node.boundsMarginX ?? 0);
+      const marginY = node.radius + (node.boundsMarginY ?? 0);
+      node.x = Math.min(width - marginX, Math.max(marginX, node.x));
+      node.y = Math.min(height - marginY, Math.max(marginY, node.y));
     }
   }
 }

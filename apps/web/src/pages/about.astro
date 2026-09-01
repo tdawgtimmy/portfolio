@@ -5,6 +5,7 @@ import BareLayout from '~/layouts/BareLayout.astro';
 import { career } from '~/lib/career';
 
 const skillTags = [
+  'Product design',
   'Systems design',
   'Design systems',
   'Data visualization',
@@ -13,7 +14,7 @@ const skillTags = [
 ];
 ---
 
-<BareLayout title="About" description={`About ${site.name} — ${site.role}.`}>
+<BareLayout title="About" description={`About ${site.name} - ${site.role}.`}>
   <div class="pv-about" data-pv-about>
     <PageFrame
       chrome="dark"
@@ -23,12 +24,12 @@ const skillTags = [
 
     <section class="pv-about-hero">
       <div class="pv-eyebrow">// about</div>
-      <h1 class="pv-about-title">Data Visualization and Design engineer, end to end.</h1>
+      <h1 class="pv-about-title">Design and engineering, end to end.</h1>
       <p class="pv-about-intro">
-        Fifteen years moving between design and engineering, building the systems organizations use
-        to make decisions from data, usually without a hard line between the two roles. I like
-        products where the interesting problem is structural — how information is organized, how a
-        system stays legible as it grows — more than just being decorative.
+        Fifteen years moving between design and engineering, usually without a hard line between the
+        two. I build the systems organizations use to make decisions from data and like products
+        where the interesting problem is structural: how information is organized and how a system
+        stays legible as it grows.
       </p>
       <div class="pv-about-tags">
         {skillTags.map((s) => <div class="pv-about-tag">{s}</div>)}
@@ -141,6 +142,10 @@ const skillTags = [
     border-right: 1px solid var(--color-pv-border-on-dark);
     margin-right: 14px;
     text-transform: lowercase;
+  }
+  .pv-about-tag:last-child {
+    border-right: none;
+    margin-right: 0;
   }
   .pv-about-scroll-hint {
     margin-top: 3.5rem;

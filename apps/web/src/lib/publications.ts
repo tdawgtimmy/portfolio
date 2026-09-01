@@ -81,7 +81,7 @@ export const publications: Publication[] = [
     id: 'alliance-portfolios',
     num: '04',
     total: '05',
-    name: 'Understanding Alliance Portfolios Using Visual Analytics',
+    name: 'Epheno',
     meta: 'ACM Transactions on Management Information Systems · Basole, Major & Srinivasan · 2017',
     skills: ['Data Visualization'],
     description: [
@@ -96,7 +96,7 @@ export const publications: Publication[] = [
     id: 'falm',
     num: '05',
     total: '05',
-    name: 'Harnessing Business and Media Insights with Large Language Models',
+    name: 'FALM',
     meta: 'arXiv preprint, 26 authors incl. Basole & Major · 2024',
     // Left empty since this anchors to the Fortune Analytics project (see
     // `anchorId`) — that project's own skills already supply the graph edges.

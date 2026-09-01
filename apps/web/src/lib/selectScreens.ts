@@ -127,6 +127,9 @@ export interface ScreensProject {
    * supplies those edges, so repeating them here would just duplicate
    * lines in the graph. */
   skills: string[];
+  /** Set when a full case study exists for this set, so the standalone page
+   * can link back to it directly — it isn't reachable via a graph edge. */
+  caseStudyHref?: string;
   intro: string[];
   blocks: ScreensBlock[];
 }
@@ -137,10 +140,11 @@ export const selectScreensProjects: ScreensProject[] = [
     num: '01',
     total: '03',
     name: 'Agentic Financial Planning Platform',
-    meta: 'Global Consumer Goods Brand · Lead Designer · 2025-2026',
+    meta: 'Global Consumer Goods Brand · Design Lead · 2025-2026',
     skills: [],
+    caseStudyHref: '/work/agentic-financial-planning/',
     intro: [
-      'A sales forecasting and planning platform for a global consumer goods brand. It was designed and built around very common business analytics pattern: determine what is going wrong, why, what should be done, and then validating the expected impact by modeling changes. Today, this process can be supercharged by AI agents. However, integrating them within existing business workflows is not straightforward. As lead designer, I needed solutions to questions such as: How can AI be proactive and augment the planning and forecasting process? When is conversational AI helpful? What is the right interface for AI output that needs to be verifiable?',
+      'A sales forecasting and planning platform for a global consumer goods brand. It was designed and built around a very common business analytics pattern: determine what is going wrong, why, what should be done, and then validating the expected impact by modeling changes. Today, this process can be supercharged by AI agents. However, integrating them within existing business workflows is not straightforward. As lead designer, I needed solutions to questions such as: How can AI be proactive and augment the planning and forecasting process? When is conversational AI helpful? What is the right interface for AI output that needs to be verifiable?',
     ],
     blocks: [
       {
@@ -267,13 +271,7 @@ export const selectScreensProjects: ScreensProject[] = [
     total: '03',
     name: 'Wealth Advisor Platform',
     meta: 'Financial Services · Solo Designer · 2022',
-    skills: [
-      'Data Visualization',
-      'Information Architecture',
-      'Workflow Design',
-      'Systems Thinking',
-      'End-to-End Design',
-    ],
+    skills: ['Data Visualization', 'Workflow Design', 'Systems Thinking', 'End-to-End Design'],
     intro: [
       'A book-of-business platform for relationship managers at a bank. It shows what they manage, top actions, top opportunities, and performance against their office and their targets.',
       'Information density was the main design problem. A relationship manager needs their whole book, their open pipeline, and their relative performance relative legible at a glance. I made sure that almost every figure on these screens appears with something to read it against.',

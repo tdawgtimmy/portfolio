@@ -30,6 +30,15 @@ export const career: CareerChapter[] = [
     ],
   },
   {
+    id: 'byu',
+    name: 'Brigham Young University',
+    years: '2010 – 2012',
+    role: 'Undergraduate Researcher, Human-Centered Machine Intelligence Lab',
+    blurb:
+      'Research in the Human-Centered Machine Intelligence Lab while finishing a B.S. in Computer Science after two years of volunteer service following my time at Move Networks. Built a GUI to help therapists program a robot being used for therapy with autistic children and developed a keen interest in human-computer interaction.',
+    skills: ['Software engineering', 'Interface design', 'Computer science', 'HCI'],
+  },
+  {
     id: 'dish-digital',
     name: 'Dish Digital',
     years: '2012 – 2014',
@@ -57,7 +66,7 @@ export const career: CareerChapter[] = [
     id: 'dish-network',
     name: 'Dish Network',
     years: '2015 – 2017',
-    role: 'Visualization Design Engineer',
+    role: 'Software Engineering Manager, Analytics & Tools',
     blurb:
       'Designed, architected, and built visualization and analytics tools for SlingTV operations, working hands-on across the stack from data modeling to interface. Design and information visualization stopped being adjacent to the engineering and became the point of it; I applied it to larger problems and systems and started projects with rapid prototyping.',
     skills: ['Software engineering', 'Data visualization', 'HCI', 'Design engineering', 'D3'],
@@ -75,7 +84,7 @@ export const career: CareerChapter[] = [
     id: 'ups',
     name: 'UPS',
     years: '2018 – 2020',
-    role: 'Design Engineer, Visual Analytics',
+    role: 'Systems Engineering Manager, Advanced Technology Group',
     blurb:
       "Lead developer on UPS's visualization and visual analytics team, personally modeling and building tools to explore logistics network problems, work that produced three patents. I worked with data scientists, systems engineers, and operations researchers, helping them become better coders and more proficient in data storytelling. It was my role as owner of a portfolio of projects that strengthened product design.",
     skills: [
@@ -90,7 +99,7 @@ export const career: CareerChapter[] = [
     id: 'encontext',
     name: 'EnContext',
     years: '2021 — present',
-    role: 'Co-Founder, Product & Engineering',
+    role: 'Co-Founder & CTO',
     blurb:
       'Building products to improve the Employee Experience with actionable insights. Technical lead and full-stack developer for a self-directed product studio, working on projects using modern stacks like Next.js or Swift. However, I support the product lifecycle from end-to-end, from discovery to design, design systems and design engineering, to release, and evaluation.',
     skills: [
@@ -105,7 +114,7 @@ export const career: CareerChapter[] = [
     id: 'accenture',
     name: 'Accenture',
     years: '2021 — present',
-    role: 'Design Lead, AI & Data Visualization',
+    role: 'Senior Manager, Visualization & Interaction Science',
     blurb:
       'Set design vision and standards for AI and visualization work across the Visualization & Interaction Science practice, and personally build the high-fidelity prototypes that de-risk engineering decisions and prove out the hard technical approaches before a team commits to them. Generative AI, design systems work, and Figma have become central to that as the AI landscape continues to shift expectations for users, designers, and engineers.',
     skills: ['Agentic UI', 'Design systems', 'Figma', 'Design engineering', 'Data visualization'],

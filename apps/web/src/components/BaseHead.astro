@@ -13,7 +13,7 @@ const { title, description, image, type = 'website' } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url);
 const socialImage = image ? new URL(image, Astro.site ?? site.url) : undefined;
-const fullTitle = title === site.name ? `${site.name} — ${site.role}` : `${title} — ${site.name}`;
+const fullTitle = title === site.name ? `${site.name} - ${site.role}` : `${title} — ${site.name}`;
 ---
 
 <meta charset="utf-8" />
