@@ -121,6 +121,8 @@ export interface ScreensProject {
   total: string;
   name: string;
   meta: string;
+  /** One or two sentences for the work index: the list row and the graph tooltip. */
+  summary: string;
   /** Taxonomy tags — drive the gallery graph's screens↔skill edges. Left
    * empty for a screens set that anchors to a published project (see
    * `anchorId` in gallery-types.ts): the project's own `skills` already
@@ -141,6 +143,8 @@ export const selectScreensProjects: ScreensProject[] = [
     total: '03',
     name: 'Agentic Financial Planning Platform',
     meta: 'Global Consumer Goods Brand · Design Lead · 2025-2026',
+    summary:
+      'An AI-assisted planning workspace for diagnosing forecast changes, understanding their likely causes, and evaluating recommended actions.',
     skills: [],
     caseStudyHref: '/work/agentic-financial-planning/',
     intro: [
@@ -214,6 +218,8 @@ export const selectScreensProjects: ScreensProject[] = [
     total: '03',
     name: 'Dialog for Data',
     meta: 'Accenture · Solo Designer · 2024 · Concept and Workshop Demo',
+    summary:
+      'A proof of concept for enterprise data conversations. Users turn AI responses into artifacts they can verify, then assemble those artifacts into a shareable action plan.',
     skills: [
       'Conversational BI',
       'Prototyping',
@@ -271,6 +277,8 @@ export const selectScreensProjects: ScreensProject[] = [
     total: '03',
     name: 'Wealth Advisor Platform',
     meta: 'Financial Services · Solo Designer · 2022',
+    summary:
+      'A book-of-business platform for bank relationship managers, highlighting priority actions and opportunities alongside performance measures and benchmarks.',
     skills: ['Data Visualization', 'Workflow Design', 'Systems Thinking', 'End-to-End Design'],
     intro: [
       'A book-of-business platform for relationship managers at a bank. It shows what they manage, top actions, top opportunities, and performance against their office and their targets.',

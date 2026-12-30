@@ -3,7 +3,12 @@ import { getCollection } from 'astro:content';
 import Gallery from '~/components/Gallery.astro';
 import { site } from '~/config';
 import BareLayout from '~/layouts/BareLayout.astro';
-import type { GalleryProject, GalleryPublication, GalleryScreensNode } from '~/lib/gallery-types';
+import type {
+  GalleryListItem,
+  GalleryProject,
+  GalleryPublication,
+  GalleryScreensNode,
+} from '~/lib/gallery-types';
 import { publications as publicationEntries } from '~/lib/publications';
 import { isSanityConfigured } from '~/lib/sanity/client';
 import { selectScreensProjects } from '~/lib/selectScreens';
@@ -32,15 +37,14 @@ const projectIds = new Set(projects.map((p) => p.id));
 // study's own "VIEW PRODUCT SCREENS" link is the only path to it. The page
 // and its route (still built from the full `selectScreensProjects` list
 // below) are unaffected.
-const screens: GalleryScreensNode[] = selectScreensProjects
-  .filter((sp) => sp.id !== 'agentic-financial-planning')
-  .map((sp) => ({
-    id: sp.id,
-    href: `/work/screens/${sp.id}/`,
-    name: sp.name,
-    skills: sp.skills,
-    anchorId: projectIds.has(sp.id) ? sp.id : undefined,
-  }));
+const screensEntries = selectScreensProjects.filter((sp) => sp.id !== 'agentic-financial-planning');
+const screens: GalleryScreensNode[] = screensEntries.map((sp) => ({
+  id: sp.id,
+  href: `/work/screens/${sp.id}/`,
+  name: sp.name,
+  skills: sp.skills,
+  anchorId: projectIds.has(sp.id) ? sp.id : undefined,
+}));
 
 const publications: GalleryPublication[] = publicationEntries.map((p) => ({
   id: p.id,
@@ -49,12 +53,48 @@ const publications: GalleryPublication[] = publicationEntries.map((p) => ({
   skills: p.skills,
   anchorId: p.anchorId && projectIds.has(p.anchorId) ? p.anchorId : undefined,
 }));
+
+// An anchored item leaves its own skills empty because the graph draws a line
+// to its case study instead; the list has no lines, so it borrows them.
+const skillsFor = (item: { skills: string[]; anchorId?: string }) =>
+  item.skills.length > 0
+    ? item.skills
+    : (projects.find((p) => p.id === item.anchorId)?.skills ?? []);
+
+const items: GalleryListItem[] = [
+  ...entries.map(({ data }) => ({
+    kind: 'project' as const,
+    id: data.slug,
+    href: `/work/${data.slug}/`,
+    name: data.title,
+    description: data.summary,
+    accent: data.accentColor,
+    awards: data.atAGlance.outcomes.filter((o) => o.kind === 'star').map((o) => o.label),
+    skills: data.skills,
+  })),
+  ...screens.map((s, i) => ({
+    kind: 'screens' as const,
+    id: s.id,
+    href: s.href,
+    name: s.name,
+    description: screensEntries[i]?.summary ?? '',
+    skills: skillsFor(s),
+  })),
+  ...publications.map((p, i) => ({
+    kind: 'publication' as const,
+    id: p.id,
+    href: p.href,
+    name: p.name,
+    description: publicationEntries[i]?.summary ?? '',
+    skills: skillsFor(p),
+  })),
+];
 ---
 
 <BareLayout title={site.name} description={site.description}>
   {
     projects.length > 0 ? (
-      <Gallery projects={projects} screens={screens} publications={publications} />
+      <Gallery projects={projects} screens={screens} publications={publications} items={items} />
     ) : (
       <div class="pv-empty">
         <h1>{site.name}</h1>

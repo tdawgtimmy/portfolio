@@ -28,7 +28,27 @@ const { publication } = Astro.props;
       </div>
       <h1 class="pd-title">{publication.name}</h1>
       <div class="pd-meta">{publication.meta}</div>
+      {
+        publication.results && (
+          <dl class="pd-results">
+            {publication.results.map((result) => (
+              <div class="pd-result">
+                <dt>{result.label}</dt>
+                <dd>{result.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )
+      }
       {publication.description.map((para) => <p class="pd-intro-para">{para}</p>)}
+      {
+        publication.quote && (
+          <figure class="pd-quote">
+            <blockquote>“{publication.quote.text}”</blockquote>
+            <figcaption>{publication.quote.source}</figcaption>
+          </figure>
+        )
+      }
 
       <div class="pd-actions">
         {

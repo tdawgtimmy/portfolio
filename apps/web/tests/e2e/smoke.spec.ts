@@ -35,7 +35,7 @@ test('a project node is a real link that works without the gallery script', asyn
   const page = await context.newPage();
   await page.goto('/');
 
-  const link = page.locator('a[href="/work/fortune-analytics/"]').first();
+  const link = page.locator('a[href="/work/fortune-analytics/"]:visible').first();
   await expect(link).toHaveAttribute('href', '/work/fortune-analytics/');
   await link.click();
   await expect(page).toHaveURL(/\/work\/fortune-analytics\/?$/);
@@ -50,7 +50,9 @@ test('a case study is server-rendered prose, not a link to one elsewhere', async
   // The At a Glance fold.
   await expect(page.getByText('Design challenge', { exact: true })).toBeVisible();
   await expect(page.getByText('Why it mattered', { exact: true })).toBeVisible();
-  await expect(page.getByText('iF Design Award 2025')).toBeVisible();
+  await expect(page.locator('.pv-fold').getByText('iF Design Award 2025')).toBeVisible();
+  // The hero repeats the award, so it's seen without scrolling.
+  await expect(page.locator('.pv-hero .pv-award')).toHaveText('iF Design Award 2025');
 
   // The narrative itself, including a numbered problem and a figure caption.
   await expect(page.getByRole('heading', { name: 'The bet' })).toBeVisible();
@@ -65,7 +67,7 @@ test('opening a project from the gallery reveals the same case study in place', 
   page,
 }) => {
   await page.goto('/');
-  await page.locator('a[href="/work/agentic-os/"]').first().click();
+  await page.locator('a[href="/work/agentic-os/"]:visible').first().click();
 
   await expect(page).toHaveURL(/\/work\/agentic-os\/?$/);
   const view = page.locator('[data-project-view]');
@@ -179,5 +181,82 @@ test.describe('gallery legend highlight lock', () => {
     await expect(legend).toHaveAttribute('aria-pressed', 'false');
     await page.getByRole('heading', { name: 'Selected work' }).hover();
     await expect(screensNode).not.toHaveClass(/pv-dim/);
+  });
+});
+
+test('every item in the list has a type, a description, and skills', async ({ browser }) => {
+  // Without JS the list is the whole page, so this also covers the fallback.
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto('/');
+
+  const rows = page.locator('.pv-item');
+  const count = await rows.count();
+  expect(count).toBeGreaterThan(0);
+  for (let i = 0; i < count; i++) {
+    const row = rows.nth(i);
+    await expect(row.locator('.pv-item-badge')).toHaveText(
+      /case study|product screens|publication/,
+    );
+    await expect(row.locator('.pv-item-description')).toHaveText(/\S/);
+    await expect(row.locator('.pv-item-skills li').first()).toBeVisible();
+  }
+  await context.close();
+});
+
+test.describe('graph and list views', () => {
+  test.skip(({ isMobile }) => Boolean(isMobile), 'phones only get the list');
+
+  test('the toggle switches views and the choice survives a reload', async ({ page }) => {
+    await page.goto('/');
+    const node = page.locator('.pv-node').first();
+    const row = page.locator('.pv-item').first();
+    await expect(node).toBeVisible();
+    await expect(row).toBeHidden();
+
+    await page.getByRole('button', { name: 'list', exact: true }).click();
+    await expect(row).toBeVisible();
+    await expect(node).toBeHidden();
+
+    await page.reload();
+    await expect(row).toBeVisible();
+    await expect(page.getByRole('button', { name: 'list', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    await page.getByRole('button', { name: 'graph', exact: true }).click();
+    await expect(node).toBeVisible();
+    await expect(row).toBeHidden();
+  });
+
+  test('a list row opens in place and returns to the list', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'list', exact: true }).click();
+    await page.getByRole('link', { name: 'Dialog for Data' }).click();
+    await expect(page).toHaveURL(/\/work\/screens\/dialog-for-data\/?$/);
+    await expect(page.locator('[data-screens-view]')).toBeVisible();
+
+    await page.goBack();
+    await expect(page.locator('[data-screens-view]')).toHaveCount(0);
+    await expect(page.locator('.pv-item').first()).toBeVisible();
+  });
+
+  test('a graph node shows its description as a tooltip', async ({ page }) => {
+    // Reduced motion resolves the layout up front, so nodes hold still.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const node = page.locator('.pv-pub-node').first();
+    const tooltip = page.locator('[data-pv-tooltip]');
+    const description = await page
+      .locator(`#${await node.getAttribute('aria-describedby')}`)
+      .textContent();
+
+    await node.hover();
+    await expect(tooltip).toBeVisible();
+    await expect(tooltip).toHaveText(description?.trim() ?? '');
+
+    await page.keyboard.press('Escape');
+    await expect(tooltip).toBeHidden();
   });
 });

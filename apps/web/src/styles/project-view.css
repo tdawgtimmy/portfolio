@@ -87,6 +87,37 @@
   color: var(--pv-accent-lift);
 }
 
+/* Gold only ever means an award, here as in the outcome chips below. */
+.pv-award {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 1.5rem 10px 0 0;
+  padding: 7px 14px;
+  border: 1px solid color-mix(in srgb, var(--color-pv-sig-gold) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-pv-sig-gold) 12%, transparent);
+  font-family: var(--font-label);
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  color: var(--color-pv-sig-gold);
+}
+.pv-award::before {
+  content: '★';
+}
+a.pv-award::after {
+  content: '↗';
+  font-size: 11px;
+}
+a.pv-award:hover {
+  border-color: var(--color-pv-sig-gold);
+}
+a.pv-award:focus-visible {
+  outline: 2px solid var(--color-pv-sig-blue);
+  outline-offset: 2px;
+}
+
 .pv-hero-summary {
   font-size: 17px;
   line-height: 1.6;

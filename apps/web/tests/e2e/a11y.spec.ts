@@ -12,6 +12,8 @@ const routes = [
   // which is exactly where contrast regressions hide.
   '/work/fortune-analytics/',
   '/work/agentic-os/',
+  // A publication with a results row and a quote.
+  '/work/publications/alliance-portfolios/',
 ];
 
 /**
@@ -30,3 +32,15 @@ for (const route of routes) {
     expect(results.violations).toEqual([]);
   });
 }
+
+test('the list view has no WCAG A/AA violations', async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem('pv-view', 'list'));
+  await page.goto('/');
+  await expect(page.locator('.pv-item').first()).toBeVisible();
+
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+
+  expect(results.violations).toEqual([]);
+});

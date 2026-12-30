@@ -57,6 +57,55 @@
   margin-bottom: 2rem;
 }
 
+.pd-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 16px 20px;
+  margin: 0 0 2rem;
+  padding: 16px 0;
+  border-block: 1px solid var(--color-pv-cs-border);
+}
+/* The label comes first in the markup, as a <dl> needs, but reads second. */
+.pd-result {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.pd-result dt {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--color-pv-muted-on-light);
+}
+.pd-result dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.15;
+  color: #2f4a3f;
+}
+
+.pd-quote {
+  margin: 1.75rem 0 0;
+  padding-left: 16px;
+  border-left: 2px solid #2f4a3f;
+}
+.pd-quote blockquote {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.pd-quote figcaption {
+  margin-top: 8px;
+  font-family: var(--font-label);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  color: var(--color-pv-muted-on-light);
+}
+
 .pd-intro-para {
   font-size: 15px;
   line-height: 1.75;

@@ -1,7 +1,12 @@
 import { site } from '~/config';
 import { watchCaseChrome } from '~/lib/caseChrome';
 import { ForceGraph, type ForceLink, type ForceNode } from '~/lib/forceGraph';
-import type { GalleryProject, GalleryPublication, GalleryScreensNode } from '~/lib/gallery-types';
+import type {
+  GalleryKind,
+  GalleryProject,
+  GalleryPublication,
+  GalleryScreensNode,
+} from '~/lib/gallery-types';
 import { mountCaseToggle } from '~/scripts/caseToggle';
 
 const CIRCLE_MS = 620;
@@ -24,11 +29,14 @@ const PUBLICATION_ACCENT = '#2F4A3F';
 
 /** Below this width, the force-directed graph (tuned for desktop node sizes
  * and link distances) has nowhere to actually put anything — nodes and
- * labels just overlap. Below it, the graph sim never runs at all, and the
- * plain flex layout that's otherwise the no-JS fallback (see `.pv-nodes` in
- * Gallery.astro) is the real mobile layout instead: a scrollable, static
- * list of the same links, still shape-coded, still openable. */
+ * labels just overlap. So below it the graph sim never runs at all and the
+ * list is the only view, with no toggle. Matches the inline script in
+ * Gallery.astro, which has to decide the same thing before first paint. */
 const STATIC_LAYOUT_QUERY = '(max-width: 640px)';
+
+/** Remembers the chosen view for the tab, so coming back from another page
+ * lands on the same one. Read by the inline script in Gallery.astro. */
+const VIEW_STORAGE_KEY = 'pv-view';
 
 /**
  * Fetches a page and returns one element out of it, ready to inject.
@@ -142,9 +150,9 @@ export function initGallery(
   const justDragged = new Set<string>();
 
   let rafId = 0;
-  // Below the mobile breakpoint, `.pv-nodes` just stays in its plain flex
-  // fallback (see Gallery.astro) — no simulation ever runs, so this is a
-  // no-op until the graph branch below replaces it.
+  // Below the mobile breakpoint only the list shows (see Gallery.astro) and
+  // no simulation ever runs, so this is a no-op until the graph branch below
+  // replaces it.
   let resumeSim: () => void = () => {};
 
   // Populated only in the graph branch below; `setHighlight` and
@@ -164,7 +172,104 @@ export function initGallery(
   // layout is now correct for the new width.
   staticLayoutMql.addEventListener('change', () => window.location.reload());
 
+  // --- Tooltip ---------------------------------------------------------------
+  // One shared element, showing the description of whichever node is hovered or
+  // focused. The text comes from the node's own `aria-describedby` target (its
+  // list row), so sighted and assistive-tech users get the same words.
+  const tooltipEl = root.querySelector<HTMLElement>('[data-pv-tooltip]');
+  const TOOLTIP_GAP = 10;
+  const TOOLTIP_EDGE = 16;
+  let tooltipNode: HTMLElement | null = null;
+  let tooltipTimer = 0;
+
+  /** Above the node by default, since its name sits below; flips under the
+   * name when there's no room. Re-run by `paint`, so it follows a node that is
+   * still settling. */
+  function positionTooltip() {
+    if (!tooltipEl || !tooltipNode) return;
+    const node = tooltipNode.getBoundingClientRect();
+    const { offsetWidth: w, offsetHeight: h } = tooltipEl;
+    let top = node.top - h - TOOLTIP_GAP;
+    if (top < TOOLTIP_EDGE) {
+      const name = tooltipNode.querySelector('[class$="-name"]');
+      top = (name?.getBoundingClientRect().bottom ?? node.bottom) + TOOLTIP_GAP;
+    }
+    const centered = node.left + node.width / 2 - w / 2;
+    const left = Math.max(TOOLTIP_EDGE, Math.min(centered, window.innerWidth - w - TOOLTIP_EDGE));
+    tooltipEl.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+  }
+
+  function showTooltip(el: HTMLElement) {
+    const text = document.getElementById(el.getAttribute('aria-describedby') ?? '')?.textContent;
+    if (!tooltipEl || !text?.trim() || el.hasAttribute('data-dragging')) return;
+    window.clearTimeout(tooltipTimer);
+    tooltipNode = el;
+    tooltipEl.textContent = text.trim();
+    positionTooltip();
+    tooltipEl.dataset.open = '';
+  }
+
+  function hideTooltip() {
+    window.clearTimeout(tooltipTimer);
+    tooltipNode = null;
+    if (tooltipEl) delete tooltipEl.dataset.open;
+  }
+
+  /** Leaves long enough to move the pointer from the node onto the tooltip. */
+  function hideTooltipSoon() {
+    window.clearTimeout(tooltipTimer);
+    tooltipTimer = window.setTimeout(hideTooltip, 120);
+  }
+
+  tooltipEl?.addEventListener('pointerenter', () => window.clearTimeout(tooltipTimer));
+  tooltipEl?.addEventListener('pointerleave', hideTooltipSoon);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') hideTooltip();
+  });
+
+  for (const el of [...projectEls.values(), ...screensEls.values(), ...publicationEls.values()]) {
+    el.addEventListener('pointerenter', (event) => {
+      // A tap opens the node straight away; there is no hover to describe.
+      if (event.pointerType !== 'touch') showTooltip(el);
+    });
+    el.addEventListener('pointerleave', hideTooltipSoon);
+    // Pressing starts a click or a drag, and the tooltip is in the way of both.
+    el.addEventListener('pointerdown', hideTooltip);
+    el.addEventListener('focus', () => {
+      if (el.matches(':focus-visible')) showTooltip(el);
+    });
+    el.addEventListener('blur', hideTooltip);
+  }
+
+  // --- Graph / list toggle -----------------------------------------------------
+  const viewButtons = root.querySelectorAll<HTMLButtonElement>('[data-pv-view]');
+
+  function setView(view: string) {
+    root.dataset.view = view;
+    viewButtons.forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.pvView === view));
+    });
+    hideTooltip();
+  }
+
+  viewButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const view = button.dataset.pvView ?? 'graph';
+      setView(view);
+      try {
+        sessionStorage.setItem(VIEW_STORAGE_KEY, view);
+      } catch {
+        // Storage can be blocked; the toggle still works for this page view.
+      }
+    });
+  });
+
   if (!staticLayoutMql.matches) {
+    // The inline script has normally done this already. It backs out to the
+    // bare list if this module takes too long, so restore the toggle here.
+    root.classList.add('pv-js');
+    setView(root.dataset.view ?? 'graph');
+
     skillNames = [
       ...new Set([
         ...projects.flatMap((p) => p.skills),
@@ -438,6 +543,7 @@ export function initGallery(
         if (!node || !g) return;
         g.setAttribute('transform', `translate(${node.x},${node.y})`);
       });
+      positionTooltip();
     }
 
     // --- Skill label placement pass -----------------------------------
@@ -711,12 +817,11 @@ export function initGallery(
       if (labelsRevealed) placeLabels();
     });
 
-    // Switches the nodes from their no-JS flow layout to graph coordinates.
+    // Switches the nodes to graph coordinates.
     // `data-laid-out` has to land before the first `placeLabels` call further
     // down (in `step`): that call reads work-node rects via
     // `getBoundingClientRect()`, which only reflect graph coordinates once
-    // this attribute switches `.pv-nodes` children from the no-JS flex flow
-    // to absolute positioning.
+    // this attribute switches `.pv-nodes` children to absolute positioning.
     paint();
     nodesLayerEl.dataset.laidOut = '';
 
@@ -881,11 +986,7 @@ export function initGallery(
       if (el && node) makeDraggable(el, node, p.id);
     });
   } else {
-    // No graph is ever going to run, so `data-laid-out` is never going to
-    // land — reveal the plain flex fallback immediately instead of waiting
-    // on the inline script's 4s failsafe timeout at the top of Gallery.astro,
-    // which exists only to recover from a genuinely broken or slow graph
-    // load, not this deliberate no-graph path.
+    // No graph is ever going to run: just the list, without a toggle.
     root.classList.remove('pv-js');
   }
 
@@ -1023,10 +1124,9 @@ export function initGallery(
     });
   }
 
-  type NodeKind = 'project' | 'screens' | 'publication';
-  const legendEls = new Map<NodeKind, HTMLElement>();
+  const legendEls = new Map<GalleryKind, HTMLElement>();
   root.querySelectorAll<HTMLElement>('[data-pv-legend]').forEach((el) => {
-    const kind = el.dataset.pvLegend as NodeKind | undefined;
+    const kind = el.dataset.pvLegend as GalleryKind | undefined;
     if (kind) legendEls.set(kind, el);
   });
 
@@ -1067,7 +1167,7 @@ export function initGallery(
   // version of `applyNodeHighlight` above. Skill dots and links fade along
   // with everything else, since the point here is "what kind is this", not
   // "what does this connect to".
-  function applyKindHighlight(kind: NodeKind | null) {
+  function applyKindHighlight(kind: GalleryKind | null) {
     projects.forEach((p) => {
       projectEls.get(p.id)?.classList.toggle('pv-dim', kind !== null && kind !== 'project');
     });
@@ -1094,8 +1194,8 @@ export function initGallery(
   // hover/focus therefore reads exactly as it always did while it lasts, and
   // ending it falls back to the lock instead of clearing to nothing.
   let hoverNodeId: string | null = null;
-  let hoverKind: NodeKind | null = null;
-  let lockedKind: NodeKind | null = null;
+  let hoverKind: GalleryKind | null = null;
+  let lockedKind: GalleryKind | null = null;
 
   function renderHighlight() {
     if (hoverNodeId !== null) applyNodeHighlight(hoverNodeId);
@@ -1108,12 +1208,12 @@ export function initGallery(
     renderHighlight();
   }
 
-  function setHoverKind(kind: NodeKind | null) {
+  function setHoverKind(kind: GalleryKind | null) {
     hoverKind = kind;
     renderHighlight();
   }
 
-  function setLockedKind(kind: NodeKind | null) {
+  function setLockedKind(kind: GalleryKind | null) {
     lockedKind = kind;
     legendEls.forEach((el, elKind) => {
       el.setAttribute('aria-pressed', String(elKind === kind));
@@ -1225,6 +1325,7 @@ export function initGallery(
     lastAccent = startColor;
     lastBorderRadius = shape === 'circle' ? '50%' : '0%';
 
+    hideTooltip();
     galleryEl.style.opacity = '0';
     galleryEl.style.pointerEvents = 'none';
 
@@ -1490,19 +1591,26 @@ export function initGallery(
 
   // --- Wiring ----------------------------------------------------------------
 
-  projects.forEach((p) => {
-    const el = projectEls.get(p.id);
-    if (!el) return;
+  /** Makes a link open its item in place. `originEl` is what the reveal grows
+   * from; `dragId` is set for graph nodes, which can also be dragged. */
+  function wireOpen(
+    link: HTMLElement | null | undefined,
+    originEl: HTMLElement | null | undefined,
+    load: () => Promise<Element | null>,
+    openFrom: (originEl: HTMLElement) => Promise<void>,
+    dragId?: string,
+  ) {
+    if (!link) return;
 
     // Warm the fetch on intent, so the markup is usually resident before the
     // click even happens.
-    const prefetch = () => void loadProjectView(p.href);
-    el.addEventListener('pointerenter', prefetch, { once: true });
-    el.addEventListener('focus', prefetch, { once: true });
+    const prefetch = () => void load();
+    link.addEventListener('pointerenter', prefetch, { once: true });
+    link.addEventListener('focus', prefetch, { once: true });
 
-    el.addEventListener('click', (event) => {
+    link.addEventListener('click', (event) => {
       // A drag that just ended shouldn't also open the node.
-      if (justDragged.delete(p.id)) {
+      if (dragId !== undefined && justDragged.delete(dragId)) {
         event.preventDefault();
         return;
       }
@@ -1518,64 +1626,50 @@ export function initGallery(
         return;
       }
       event.preventDefault();
-      void openProject(p, el);
+      void openFrom(originEl ?? link);
     });
-  });
+  }
 
+  /** Wires an item's graph node and its list row to the same reveal. */
+  function wireItem(
+    kind: GalleryKind,
+    id: string,
+    nodeEl: HTMLElement | undefined,
+    load: () => Promise<Element | null>,
+    openFrom: (originEl: HTMLElement) => Promise<void>,
+  ) {
+    wireOpen(nodeEl, nodeEl, load, openFrom, id);
+    const row = root.querySelector<HTMLElement>(`[data-pv-item="${kind}:${id}"]`);
+    const glyph = row?.closest('.pv-item')?.querySelector<HTMLElement>('[data-pv-item-glyph]');
+    wireOpen(row, glyph, load, openFrom);
+  }
+
+  projects.forEach((p) => {
+    wireItem(
+      'project',
+      p.id,
+      projectEls.get(p.id),
+      () => loadProjectView(p.href),
+      (origin) => openProject(p, origin),
+    );
+  });
   screens.forEach((s) => {
-    const el = screensEls.get(s.id);
-    if (!el) return;
-
-    const prefetch = () => void loadScreensView(s.href);
-    el.addEventListener('pointerenter', prefetch, { once: true });
-    el.addEventListener('focus', prefetch, { once: true });
-
-    el.addEventListener('click', (event) => {
-      if (justDragged.delete(s.id)) {
-        event.preventDefault();
-        return;
-      }
-      if (
-        event.defaultPrevented ||
-        event.button !== 0 ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey
-      ) {
-        return;
-      }
-      event.preventDefault();
-      void openScreens(s, el);
-    });
+    wireItem(
+      'screens',
+      s.id,
+      screensEls.get(s.id),
+      () => loadScreensView(s.href),
+      (origin) => openScreens(s, origin),
+    );
   });
-
   publications.forEach((p) => {
-    const el = publicationEls.get(p.id);
-    if (!el) return;
-
-    const prefetch = () => void loadPublicationView(p.href);
-    el.addEventListener('pointerenter', prefetch, { once: true });
-    el.addEventListener('focus', prefetch, { once: true });
-
-    el.addEventListener('click', (event) => {
-      if (justDragged.delete(p.id)) {
-        event.preventDefault();
-        return;
-      }
-      if (
-        event.defaultPrevented ||
-        event.button !== 0 ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey
-      ) {
-        return;
-      }
-      event.preventDefault();
-      void openPublication(p, el);
-    });
+    wireItem(
+      'publication',
+      p.id,
+      publicationEls.get(p.id),
+      () => loadPublicationView(p.href),
+      (origin) => openPublication(p, origin),
+    );
   });
 
   window.addEventListener('popstate', () => {

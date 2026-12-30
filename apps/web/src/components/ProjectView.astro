@@ -28,6 +28,10 @@ const { project } = Astro.props;
 
 const byline = [project.client, project.role, project.period].filter(Boolean).join(' · ');
 
+// Awards are already entered as `star` outcomes for At a Glance; the hero
+// repeats them so one isn't missed by anyone who never scrolls.
+const awards = project.atAGlance.outcomes.filter((outcome) => outcome.kind === 'star');
+
 // The last word of the title carries the accent — the same treatment the
 // gallery node uses, so a project keeps one identity across both. The
 // separating space is baked into the leading string rather than written as
@@ -53,6 +57,17 @@ const leadingWords = words.length > 0 ? `${words.join(' ')} ` : '';
       <div>
         <div class="pv-eyebrow">{project.skills[0]}</div>
         <h1 class="pv-hero-title">{leadingWords}<em>{lastWord}</em></h1>
+        {
+          awards.map((award) =>
+            award.url ? (
+              <a class="pv-award" href={award.url} target="_blank" rel="noopener">
+                {award.label}
+              </a>
+            ) : (
+              <span class="pv-award">{award.label}</span>
+            ),
+          )
+        }
         <p class="pv-hero-summary">{project.summary}</p>
         {byline && <p class="pv-byline">{byline}</p>}
         <div class="pv-tags">

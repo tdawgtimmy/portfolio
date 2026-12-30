@@ -8,7 +8,12 @@
  * navigation. See handoff-claude-code.md for why this behaves the way it
  * does.
  *
- * Project nodes are real `<a href="/work/{slug}/">` elements: with JS
+ * The same work is also a plain list. That list is the page's baseline: it is
+ * what renders without JS, if the graph script never arrives, and on phones,
+ * where the graph has nowhere to put anything. On wider screens with JS, the
+ * graph takes over and a toggle switches between the two.
+ *
+ * Rows and nodes are both real `<a href="/work/{slug}/">` elements: with JS
  * disabled (or on a slow connection before hydration), they're plain links
  * to the static, fully server-rendered case study at that URL. The
  * animation and in-place reveal are a progressive enhancement on top of
@@ -17,7 +22,13 @@
  * case study and no project prose in this page's payload.
  */
 import PageFrame from '~/components/PageFrame.astro';
-import type { GalleryProject, GalleryPublication, GalleryScreensNode } from '~/lib/gallery-types';
+import type {
+  GalleryKind,
+  GalleryListItem,
+  GalleryProject,
+  GalleryPublication,
+  GalleryScreensNode,
+} from '~/lib/gallery-types';
 // Imported here, unused by this component's own markup: they style the
 // project/screens/publication views injected at runtime, which by
 // definition aren't present at build time.
@@ -29,30 +40,48 @@ interface Props {
   projects: GalleryProject[];
   screens: GalleryScreensNode[];
   publications: GalleryPublication[];
+  items: GalleryListItem[];
 }
 
-const { projects, screens, publications } = Astro.props;
+const { projects, screens, publications, items } = Astro.props;
+
+const kindLabels: Record<GalleryKind, string> = {
+  project: 'case study',
+  screens: 'product screens',
+  publication: 'publication',
+};
+// Graph nodes point `aria-describedby` at the matching list row, which works
+// even while the list itself is hidden.
+const descriptionId = (kind: GalleryKind, id: string) => `pv-desc-${kind}-${id}`;
 ---
 
 <div class="pv-gallery-root" data-pv-root>
-  <!-- Runs synchronously, before the browser ever paints `.pv-nodes` below:
-       marks that JS is present so its plain-flex no-JS fallback can stay
-       hidden until the graph script has real positions for it, instead of
-       flashing on screen for the fraction of a second module scripts take
-       to load and run. Deliberately not `type="module"` (those are always
-       deferred) and not the component's own hydration script — this one
-       thing needs to block parsing right here. -->
+  <!-- Runs synchronously, before the browser ever paints the list below:
+       picks the view up front so the list doesn't flash on screen for the
+       fraction of a second the graph's module script takes to load.
+       Deliberately not `type="module"` (those are always deferred) and not
+       the component's own hydration script — this one thing needs to block
+       parsing right here. The breakpoint matches STATIC_LAYOUT_QUERY in
+       gallery.ts. -->
   <script is:inline>
     (function () {
       var root = document.querySelector('[data-pv-root]');
-      if (!root) return;
+      if (!root || window.matchMedia('(max-width: 640px)').matches) return;
+      var view = 'graph';
+      try {
+        if (sessionStorage.getItem('pv-view') === 'list') view = 'list';
+      } catch (e) {}
+      root.dataset.view = view;
       root.classList.add('pv-js');
       // Safety net: if the graph script never lands a real layout (module
       // fetch failure, a thrown error, a slow connection), don't leave the
-      // nodes hidden forever — fall back to the plain flex layout instead.
+      // page empty forever — fall back to the list.
       setTimeout(function () {
         var nodes = document.querySelector('[data-pv-nodes]');
-        if (nodes && !nodes.hasAttribute('data-laid-out')) root.classList.remove('pv-js');
+        if (nodes && !nodes.hasAttribute('data-laid-out')) {
+          root.dataset.view = 'list';
+          root.classList.remove('pv-js');
+        }
       }, 4000);
     })();
   </script>
@@ -60,18 +89,80 @@ const { projects, screens, publications } = Astro.props;
 
   <div class="pv-gallery" data-pv-gallery>
     <h1 class="pv-gallery-heading">Selected work</h1>
-    <p class="pv-gallery-sub pv-gallery-sub-desktop">
+    <p class="pv-gallery-sub pv-gallery-sub-graph">
       Case studies, product screens, and publications connected by shared skills. Click one to view
       more. Drag one for fun.
     </p>
-    <p class="pv-gallery-sub pv-gallery-sub-mobile">
-      Case studies, product screens, and publications. Select to view more.
+    <p class="pv-gallery-sub pv-gallery-sub-list">
+      Case studies, product screens, and publications. Select to view details.
     </p>
+
+    <div class="pv-view-toggle" role="group" aria-label="View">
+      <button type="button" class="pv-view-button" data-pv-view="graph" aria-pressed="true">
+        <svg viewBox="0 0 14 14" width="12" height="12" aria-hidden="true">
+          <path d="M3.5 3.5 10.5 5.5 5.5 11Z" fill="none" stroke="currentColor"></path>
+          <circle cx="3.5" cy="3.5" r="2" fill="currentColor"></circle>
+          <circle cx="10.5" cy="5.5" r="2" fill="currentColor"></circle>
+          <circle cx="5.5" cy="11" r="2" fill="currentColor"></circle>
+        </svg>
+        graph
+      </button>
+      <button type="button" class="pv-view-button" data-pv-view="list" aria-pressed="false">
+        <svg viewBox="0 0 14 14" width="12" height="12" aria-hidden="true">
+          <path d="M1 3h12M1 7h12M1 11h12" fill="none" stroke="currentColor" stroke-width="1.5"
+          ></path>
+        </svg>
+        list
+      </button>
+    </div>
+
+    <ul class="pv-list" role="list" data-pv-list>
+      {
+        items.map((item) => (
+          <li class="pv-item">
+            <span class="pv-item-badge" data-kind={item.kind}>
+              <span
+                class="pv-item-glyph"
+                style={item.accent && `background:${item.accent};`}
+                data-pv-item-glyph
+              />
+              {kindLabels[item.kind]}
+            </span>
+            <div class="pv-item-main">
+              <div class="pv-item-heading">
+                <h2 class="pv-item-title">
+                  <a href={item.href} data-pv-item={`${item.kind}:${item.id}`}>
+                    {item.name}
+                  </a>
+                </h2>
+                {item.awards?.map((award) => (
+                  <span class="pv-item-award">{award}</span>
+                ))}
+              </div>
+              <p class="pv-item-description" id={descriptionId(item.kind, item.id)}>
+                {item.description}
+              </p>
+            </div>
+            <ul class="pv-item-skills" role="list" aria-label="Skills">
+              {item.skills.map((skill) => (
+                <li>{skill}</li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ul>
+
     <svg class="pv-gallery-svg" data-pv-svg aria-hidden="true"></svg>
     <div class="pv-nodes" data-pv-nodes>
       {
         projects.map((p) => (
-          <a href={p.href} class="pv-node" data-pv-node={p.id}>
+          <a
+            href={p.href}
+            class="pv-node"
+            data-pv-node={p.id}
+            aria-describedby={descriptionId('project', p.id)}
+          >
             <span class="pv-node-dot" style={`background:#2C3B50; border-color:${p.accent};`}>
               <span class="pv-node-dot-inner" style={`background:${p.accent};`} />
             </span>
@@ -81,7 +172,12 @@ const { projects, screens, publications } = Astro.props;
       }
       {
         screens.map((s) => (
-          <a href={s.href} class="pv-screens-node" data-pv-screens-node={s.id}>
+          <a
+            href={s.href}
+            class="pv-screens-node"
+            data-pv-screens-node={s.id}
+            aria-describedby={descriptionId('screens', s.id)}
+          >
             <span class="pv-screens-diamond" />
             <span class="pv-screens-name">{s.name}</span>
           </a>
@@ -89,7 +185,12 @@ const { projects, screens, publications } = Astro.props;
       }
       {
         publications.map((p) => (
-          <a href={p.href} class="pv-pub-node" data-pv-pub-node={p.id}>
+          <a
+            href={p.href}
+            class="pv-pub-node"
+            data-pv-pub-node={p.id}
+            aria-describedby={descriptionId('publication', p.id)}
+          >
             <span class="pv-pub-square" />
             <span class="pv-pub-name">{p.name}</span>
           </a>
@@ -129,6 +230,10 @@ const { projects, screens, publications } = Astro.props;
         publication
       </button>
     </div>
+
+    <!-- Visual only: assistive tech gets the same text from each node's
+         `aria-describedby`. -->
+    <div class="pv-tooltip" data-pv-tooltip aria-hidden="true"></div>
   </div>
 
   <div class="pv-circle" data-pv-circle></div>
@@ -186,12 +291,9 @@ const { projects, screens, publications } = Astro.props;
     transition: opacity 0.25s ease;
   }
 
-  /* In the flex fallback, `.pv-nodes` scrolls independently underneath
-     these (see its own comment above) — an opaque backdrop the same color
-     as the page keeps scrolled node circles from visibly passing behind
-     the heading text as a muddled overlap. Invisible on the desktop graph,
-     which never scrolls under it. `top`/`left` are nudged by the padding
-     amount so the text itself still lands exactly where it did before. */
+  /* The opaque backdrop keeps a graph node that drifts under the heading from
+     muddling its text. `top`/`left` are nudged by the padding amount so the
+     text itself lands exactly on the page's margins. */
   .pv-gallery-heading {
     position: absolute;
     top: calc(8vh - 4px);
@@ -219,8 +321,237 @@ const { projects, screens, publications } = Astro.props;
     padding: 4px 8px;
     border-radius: 6px;
   }
-  .pv-gallery-sub-mobile {
+  .pv-gallery-sub-list {
+    max-width: none;
+  }
+
+  /* --- View switching ------------------------------------------------------
+     The list is the default; `.pv-js` plus `data-view` hands over to the
+     graph. In list view the graph's layers use `visibility`, not `display`,
+     because the script still measures its labels and settles the layout while
+     hidden, so switching to it is instant. */
+  .pv-gallery-sub-graph,
+  .pv-view-toggle,
+  .pv-gallery-root:not(.pv-js) .pv-nodes,
+  .pv-gallery-root:not(.pv-js) .pv-gallery-svg,
+  .pv-gallery-root:not(.pv-js) .pv-legend {
     display: none;
+  }
+  .pv-gallery-root.pv-js .pv-view-toggle {
+    display: flex;
+  }
+  .pv-gallery-root.pv-js[data-view='list'] .pv-nodes,
+  .pv-gallery-root.pv-js[data-view='list'] .pv-gallery-svg,
+  .pv-gallery-root.pv-js[data-view='list'] .pv-legend {
+    visibility: hidden;
+  }
+  .pv-gallery-root.pv-js[data-view='graph'] .pv-list,
+  .pv-gallery-root.pv-js[data-view='graph'] .pv-gallery-sub-list {
+    display: none;
+  }
+  .pv-gallery-root.pv-js[data-view='graph'] .pv-gallery-sub-graph {
+    display: block;
+  }
+
+  .pv-view-toggle {
+    position: absolute;
+    /* Nudged down towards the heading text, which sits low in its line box. */
+    top: calc(8vh + 10px);
+    right: 8vw;
+    z-index: 4;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--color-pv-border-on-light);
+    border-radius: 8px;
+    background: var(--color-pv-gallery-bg);
+  }
+  .pv-view-button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px;
+    border: none;
+    border-radius: 5px;
+    background: none;
+    font-family: var(--font-label);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--color-pv-muted-on-light);
+    cursor: pointer;
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease;
+  }
+  .pv-view-button:hover {
+    color: var(--color-pv-ink-on-light);
+  }
+  .pv-view-button[aria-pressed='true'] {
+    background: var(--color-pv-hero-bg);
+    color: var(--color-pv-ink-on-dark);
+  }
+  .pv-view-button:focus-visible {
+    outline: 2px solid var(--color-pv-sig-blue);
+    outline-offset: 2px;
+  }
+
+  /* --- List ----------------------------------------------------------------
+     Scrolls between the heading and the bottom nav: everything above it is
+     fixed to the viewport, so the page itself never scrolls. */
+  .pv-list {
+    position: absolute;
+    top: calc(8vh + 104px);
+    bottom: 64px;
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding: 0 8vw;
+    list-style: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .pv-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr) minmax(0, 220px);
+    gap: 8px 40px;
+    align-items: start;
+    padding: 24px 0;
+    border-top: 1px solid var(--color-pv-border-on-light);
+  }
+  .pv-item:last-child {
+    border-bottom: 1px solid var(--color-pv-border-on-light);
+  }
+  .pv-item-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: 8px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--kind);
+    font-family: var(--font-label);
+    font-size: 10px;
+    line-height: 1.4;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    color: #fff;
+  }
+  /* The same shape and fill as this kind's node and legend entry. */
+  .pv-item-badge[data-kind='project'] {
+    --kind: #2c3b50;
+  }
+  .pv-item-badge[data-kind='screens'] {
+    --kind: #40342c;
+  }
+  .pv-item-badge[data-kind='publication'] {
+    --kind: #2f4a3f;
+  }
+  .pv-item-glyph {
+    width: 8px;
+    height: 8px;
+    flex: none;
+    background: currentColor;
+  }
+  [data-kind='project'] .pv-item-glyph {
+    border-radius: 50%;
+  }
+  [data-kind='screens'] .pv-item-glyph {
+    transform: rotate(45deg);
+  }
+  .pv-item-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+  }
+  .pv-item-award {
+    padding: 3px 9px;
+    border: 1px solid color-mix(in srgb, var(--color-pv-sig-gold) 60%, white);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-pv-sig-gold) 14%, white);
+    font-family: var(--font-label);
+    font-size: 10px;
+    line-height: 1.4;
+    letter-spacing: 0.03em;
+    color: var(--color-pv-sig-gold-ink);
+  }
+  .pv-item-award::before {
+    content: '★ ';
+  }
+  .pv-item-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 1.3;
+    color: var(--color-pv-ink-on-light);
+  }
+  .pv-item-title a {
+    color: inherit;
+    text-decoration: underline transparent 1px;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.2s ease;
+  }
+  /* The whole row opens the item, while the link's name stays just its title. */
+  .pv-item-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .pv-item:hover .pv-item-title a {
+    text-decoration-color: currentColor;
+  }
+  .pv-item-title a:focus-visible {
+    outline: none;
+  }
+  .pv-item-title a:focus-visible::after {
+    outline: 2px solid var(--color-pv-sig-blue);
+    outline-offset: -2px;
+    border-radius: 6px;
+  }
+  .pv-item-description {
+    margin: 6px 0 0;
+    max-width: 62ch;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--color-pv-muted-on-light);
+  }
+  .pv-item-skills {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 4px 0 0;
+    list-style: none;
+    font-family: var(--font-label);
+    font-size: 11px;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    color: var(--color-pv-muted-on-light);
+  }
+
+  .pv-tooltip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 5;
+    width: max-content;
+    max-width: min(300px, calc(100vw - 32px));
+    padding: 10px 13px;
+    border-radius: 7px;
+    background: var(--color-pv-hero-bg);
+    color: var(--color-pv-ink-on-dark);
+    font-size: 13px;
+    line-height: 1.5;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.15s ease,
+      visibility 0.15s;
+  }
+  .pv-tooltip[data-open] {
+    opacity: 1;
+    visibility: visible;
   }
 
   .pv-gallery-svg {
@@ -237,37 +568,13 @@ const { projects, screens, publications } = Astro.props;
      would silently fail to match them. Their cursor, transition, and
      highlight-fade styling is set inline in the script instead. */
 
-  /* Without the graph script there are no computed coordinates, so the
-     default is a plain centred row of links — a usable index. The script
-     sets `data-laid-out` once it has positions, which switches the nodes to
-     absolute placement. Defaulting to absolute instead would stack every
-     node in the top-left corner for anyone whose JS hasn't run.
-     `.pv-gallery`/`.pv-gallery-root` are both `position: fixed; inset: 0`
-     with no scroll container of their own, so once there are more nodes
-     than fit one viewport (true on mobile, and on any no-JS visit once the
-     project count grows) this fallback needs to scroll internally — nothing
-     above it ever will. `safe center` keeps that scrollable instead of
-     letting centering clip the start of the overflowing content, the
-     classic centered-flex-container scroll trap. */
   .pv-nodes {
     position: absolute;
     inset: 0;
     z-index: 2;
-    display: flex;
-    flex-wrap: wrap;
-    align-content: safe center;
-    justify-content: center;
-    gap: 4vw 6vw;
-    padding: 22vh 8vw 12vh;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
   }
   .pv-nodes[data-laid-out] {
-    display: block;
-    padding: 0;
     opacity: 0;
-    overflow: visible;
     /* This layer is full-viewport (`inset: 0`) and sits above the skill
        graph's own SVG canvas, which is otherwise empty space here — without
        this, that empty space would swallow every pointer event meant for a
@@ -275,12 +582,9 @@ const { projects, screens, publications } = Astro.props;
        into `auto` itself, so its own click/drag/hover handling is unaffected. */
     pointer-events: none;
   }
-  /* Set by the inline script above the instant JS is known to be present —
-     hides the no-JS fallback before the graph script has even loaded, let
-     alone positioned anything, so there's nothing to flash on screen while
-     that's in flight. Once `data-laid-out` lands, the graph script fades
-     the nodes back in itself. */
-  .pv-gallery-root.pv-js .pv-nodes:not([data-laid-out]) {
+  /* Nothing to show until the graph script has positions; once
+     `data-laid-out` lands, it fades the nodes in itself. */
+  .pv-nodes:not([data-laid-out]) {
     opacity: 0;
   }
 
@@ -297,10 +601,6 @@ const { projects, screens, publications } = Astro.props;
   .pv-node[data-dragging] {
     cursor: grabbing;
   }
-  /* Only claim the pointer for dragging once nodes are actually laid out on
-     the graph — in the flex fallback (no JS, or the mobile static layout)
-     these are plain list items and touch-action:none would block scrolling
-     the page through them. */
   .pv-nodes[data-laid-out] .pv-node {
     position: absolute;
     top: 0;
@@ -538,10 +838,7 @@ const { projects, screens, publications } = Astro.props;
     display: flex;
     flex-direction: column;
     gap: 8px;
-    /* The legend floats over the node list, and in the flex fallback that
-       list scrolls underneath it — a solid backdrop (matching the node name
-       pills) keeps that overlap legible instead of legend and scrolled
-       label text visually merging. */
+    /* Matches the node name pills, for when a node drifts underneath. */
     padding: 8px 10px;
     border-radius: 8px;
     background: rgba(255, 255, 255, 0.82);
@@ -604,11 +901,21 @@ const { projects, screens, publications } = Astro.props;
     .pv-gallery-heading {
       font-size: 28px;
     }
-    .pv-gallery-sub-desktop {
-      display: none;
+    .pv-view-toggle {
+      top: calc(8vh + 4px);
     }
-    .pv-gallery-sub-mobile {
-      display: block;
+    .pv-item {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      padding: 20px 0;
+    }
+    .pv-item-title {
+      font-size: 18px;
+    }
+    .pv-item-skills {
+      flex-flow: row wrap;
+      gap: 2px 14px;
+      padding: 0;
     }
     .pv-node-dot {
       width: 64px;

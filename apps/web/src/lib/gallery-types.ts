@@ -40,3 +40,26 @@ export interface GalleryPublication {
   skills: string[];
   anchorId?: string;
 }
+
+export type GalleryKind = 'project' | 'screens' | 'publication';
+
+/**
+ * One row of the list view. Rendered to HTML at build time and never
+ * serialised for the script: the graph's tooltips read their text back out of
+ * the row's description, so each one exists in the page exactly once.
+ */
+export interface GalleryListItem {
+  kind: GalleryKind;
+  id: string;
+  href: string;
+  name: string;
+  description: string;
+  /** A project's own colour, for the dot in its badge — the same pairing as its
+   * graph node. Other kinds have none. */
+  accent?: string;
+  /** Award names, shown as gold badges beside the title. */
+  awards?: string[];
+  /** Unlike a graph node's `skills`, never empty for an anchored item: there
+   * is no connecting line here to imply them, so they are spelled out. */
+  skills: string[];
+}
